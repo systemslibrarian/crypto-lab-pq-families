@@ -220,18 +220,19 @@ test.describe('Lagrange–Gauss reduction trace', () => {
     await expect(page.locator('#lat-steps li').first()).toContainText('Fixed point');
   });
 
-  test('a parallel pair is reported as not a lattice, not as a reduced basis', async ({ page }) => {
+  test('a parallel pair is reported as a rank-one lattice outside the 2D reducer', async ({ page }) => {
     await gotoLab(page);
     await page.locator('[data-lat-preset="degenerate"]').click();
-    await expect(page.locator('.lat-short-text')).toContainText('undefined');
+    await expect(page.locator('.lat-short-text')).toContainText('rank-one lattice');
     await expect(page.locator('.lat-defect')).toHaveText('∞');
+    await expect(page.locator('#lat-verdict')).toContainText('Rank-one lattice');
 
     await page.locator('[data-lat-preset="reduce-all"]').click();
     const steps = page.locator('#lat-steps li');
     const count = await steps.count();
     expect(count).toBeGreaterThan(0);
     const last = steps.nth(count - 1);
-    await expect(last).toContainText('span a line, not a 2D lattice');
+    await expect(last).toContainText('integer span is a rank-one lattice');
     // It must NOT claim a fixed point with a shortest vector — the whole bug.
     await expect(last).not.toContainText('Fixed point');
     await expect(page.locator('#lat-steps li')).not.toContainText(

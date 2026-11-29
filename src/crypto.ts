@@ -314,7 +314,8 @@ export type LagrangeStep = {
 	/** True when this step changed nothing: the basis is Lagrange-reduced. */
 	done: boolean;
 	/**
-	 * The pair spans a line (or a point), not a 2D lattice. Reduction halts here
+	 * The pair spans a line (or a point), not a full-rank 2D lattice. A rationally
+	 * dependent pair can still generate a rank-one lattice. Reduction halts here
 	 * and there is no shortest NON-ZERO vector for it to have found — reporting
 	 * `done` without this flag would let a caller present the zero vector, or a
 	 * float-noise vector of length 1e-16, as the answer.
@@ -379,10 +380,10 @@ export type ShortestVector = { x: number; y: number; a: number; b: number };
  * no search bound, no missed answers. Tracking the unimodular transform
  * alongside the vectors is what lets the caller name the winning combination.
  *
- * Returns null for a degenerate basis (b1 and b2 parallel, det ≈ 0). The point
- * set is then rank 1, not a 2D lattice, and "the shortest non-zero vector" has
- * no well-defined answer at floating-point precision — better to say so than to
- * highlight an arbitrary vector.
+ * Returns null for a degenerate 2D basis (b1 and b2 parallel, det ≈ 0). The
+ * integer span may be a rank-one lattice, but this routine does not recover its
+ * shortest generator from arbitrary floating-point inputs. Better to say that
+ * the case is outside the 2D reducer than to highlight an arbitrary vector.
  */
 export function shortestVector(b1: Vec2, b2: Vec2): ShortestVector | null {
 	const scale = norm(b1) * norm(b2);

@@ -932,9 +932,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
     await expect(page.locator('#lat-verdict')).not.toBeEmpty();
     await scanAt(`lattice basis = ${preset}`);
   }
-  // `degenerate` is the one basis that is not a lattice at all, so its verdict
-  // is the failure tone; leave it selected for that scan, then reduce from a
-  // basis that HAS a fixed point.
+  // `degenerate` is the rank-one preset outside the full-rank 2D reducer;
+  // leave it selected for that scan, then reduce from a basis that HAS a fixed point.
   await page.click('[data-lat-preset="bad"]');
   await expect(page.locator('#lat-trace-empty')).toBeVisible();
   await page.click('[data-lat-preset="step"]');

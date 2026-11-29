@@ -262,7 +262,7 @@ describe('corpus structural invariants', () => {
 	it('security categories are drawn from the valid NIST set', () => {
 		for (const s of allSchemes) {
 			if (s.securityCategory !== undefined) {
-				expect([1, 2, 3, 5], s.name).toContain(s.securityCategory);
+				expect([1, 2, 3, 4, 5], s.name).toContain(s.securityCategory);
 			}
 		}
 	});
@@ -274,8 +274,11 @@ describe('corpus structural invariants', () => {
 		}
 	});
 
-	it('exposes exactly the four NIST security categories', () => {
-		expect(SECURITY_CATEGORIES.map((c) => c.level)).toEqual([1, 2, 3, 5]);
+	it('exposes all five NIST security categories, including SHA3-384 collision search', () => {
+		expect(SECURITY_CATEGORIES.map((c) => c.level)).toEqual([1, 2, 3, 4, 5]);
+		const category4 = SECURITY_CATEGORIES.find((c) => c.level === 4)!;
+		expect(category4.floor).toContain('2^210 classical gates');
+		expect(category4.example).toBe('Collision search on SHA3-384');
 	});
 });
 
@@ -313,6 +316,29 @@ describe('figures agree with the prose beside them', () => {
 		expect(s.cyclesNote).toMatch(/68k/);
 		expect(s.cyclesNote).toMatch(/Haswell/);
 		expect(s.cyclesNote).not.toMatch(/14k|Skylake/);
+	});
+
+	it('uov-Ip-classic cycle counts match the Round-3 Skylake AVX2 medians', () => {
+		const note = findScheme('UOV (uov-Ip)').cyclesNote ?? '';
+		expect(note).toMatch(/3,275,886/);
+		expect(note).toMatch(/117,422/);
+		expect(note).toMatch(/74,252/);
+		expect(note).toMatch(/Skylake Xeon E3-1275 v5/);
+		expect(note).toMatch(/100 key generations and 1,000 signing\/verification operations/);
+	});
+
+	it('HQC timeline records selection for standardization, not an issued standard', () => {
+		const hqc = TIMELINE.find((event) => event.title === 'HQC selected as second KEM')!;
+		expect(hqc.kind).toBe('milestone');
+		expect(hqc.body).toMatch(/chooses HQC/);
+	});
+
+	it('keeps the measured Rainbow second-round attack separate from finalist history', () => {
+		const multivariate = FAMILIES.find((family) => family.id === 'multivariate')!;
+		const attack = multivariate.attacks.find((item) => item.name === 'Beullens: Rainbow key recovery')!;
+		expect(attack.summary).toMatch(/second-round/);
+		expect(attack.summary).toMatch(/53 hours/);
+		expect(attack.summary).toMatch(/Ended the Rainbow finalist/);
 	});
 });
 

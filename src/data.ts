@@ -11,7 +11,7 @@ export type Maturity = 'standardized' | 'selected' | 'research' | 'broken';
 // 2 / 4 are pegged to SHA-256 / SHA-384 collision search. The AES-pegged
 // categories state a classical gate count OR a MAXDEPTH-normalised quantum
 // gate count — see SECURITY_CATEGORIES below for the exact wording.
-export type SecurityCategory = 1 | 2 | 3 | 5;
+export type SecurityCategory = 1 | 2 | 3 | 4 | 5;
 
 export interface Scheme {
 	name: string;
@@ -600,7 +600,7 @@ export const FAMILIES: Family[] = [
 				maturity: 'research',
 				securityCategory: 1,
 				performance: 'Very fast signing and verification; key generation also fast. Bandwidth dominated by the public key.',
-				cyclesNote: 'keygen \u2248 1M \u00b7 sign \u2248 50k \u00b7 verify \u2248 50k cycles (ref impl, Skylake)',
+				cyclesNote: 'keygen 3,275,886 \u00b7 sign 117,422 \u00b7 verify 74,252 median cycles (uov-Ip-classic AVX2, Skylake Xeon E3-1275 v5; 100 key generations and 1,000 signing/verification operations)',
 				note: 'Unbalanced Oil-and-Vinegar (Kipnis\u2013Patarin\u2013Goubin, 1999) \u2014 one of several multivariate proposals still in NIST\u2019s additional-signature Round 3, which it entered on 14 May 2026 (NIST IR 8610). These are the uov-Ip sizes from the Round-3 specification (version 3.0, 30 August 2026) Table 1: (119, 45) over F256, a 321,300 B expanded public key, a 278,087 B expanded secret key and a 135 B signature. Round 2 (version 2.0, February 2025) had (112, 44) with 278,432 / 237,896 / 128 B.',
 			},
 		],
@@ -988,7 +988,7 @@ export const TIMELINE: TimelineEvent[] = [
 	{
 		year: 2025,
 		title: 'HQC selected as second KEM',
-		kind: 'standard',
+		kind: 'milestone',
 		body: 'NIST chooses HQC as a code-based backup to ML-KEM, securing algorithmic diversity in the KEM portfolio in case lattices are ever weakened.',
 	},
 	{
@@ -1067,6 +1067,12 @@ export const SECURITY_CATEGORIES: SecurityCategoryDescriptor[] = [
 		floor: '≥ 2^207 classical gates, or ≥ 2^233/MAXDEPTH quantum gates',
 		example: 'Exhaustive key search of AES-192',
 		note: 'NIST primaries (ML-KEM-768, ML-DSA-65) target this level — the production sweet spot.',
+	},
+	{
+		level: 4,
+		floor: '≥ 2^210 classical gates (collision search; no quantum threshold given)',
+		example: 'Collision search on SHA3-384',
+		note: 'Hash-collision category between Cat 3 and Cat 5; NIST uses SHA3-384 as the reference primitive.',
 	},
 	{
 		level: 5,

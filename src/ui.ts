@@ -204,7 +204,9 @@ function securityChip(cat?: SecurityCategory): string {
 				? 'SHA-256 collision'
 				: cat === 3
 					? 'AES-192'
-					: 'AES-256';
+					: cat === 4
+						? 'SHA3-384 collision'
+						: 'AES-256';
 	return `<span class="sec-chip" title="NIST Category ${cat} — effort floor pegged to ${equiv}">Cat ${cat} · ${equiv}</span>`;
 }
 
@@ -368,34 +370,28 @@ function renderExplorer(): HTMLElement {
       </div>
     `;
 
+		const subviewId = (view: string): string => `family-${family.id}-${view}`;
 		detail.innerHTML = `
       <div class="subview-tabs" role="tablist" aria-label="Family detail view">
-        <button type="button" role="tab" class="subview-tab is-active" data-view="overview" aria-selected="true">Overview</button>
-        <button type="button" role="tab" class="subview-tab" data-view="math" aria-selected="false">Math</button>
-        <button type="button" role="tab" class="subview-tab" data-view="attacks" aria-selected="false">Attacks</button>
-        <button type="button" role="tab" class="subview-tab" data-view="sources" aria-selected="false">Sources</button>
+        <button type="button" role="tab" id="${subviewId('overview')}-tab" aria-controls="${subviewId('overview')}-panel" class="subview-tab" data-view="overview">Overview</button>
+        <button type="button" role="tab" id="${subviewId('math')}-tab" aria-controls="${subviewId('math')}-panel" class="subview-tab" data-view="math">Math</button>
+        <button type="button" role="tab" id="${subviewId('attacks')}-tab" aria-controls="${subviewId('attacks')}-panel" class="subview-tab" data-view="attacks">Attacks</button>
+        <button type="button" role="tab" id="${subviewId('sources')}-tab" aria-controls="${subviewId('sources')}-panel" class="subview-tab" data-view="sources">Sources</button>
       </div>
-      <div class="subview-panel" data-pane="overview">${overviewHtml}</div>
-      <div class="subview-panel" data-pane="math" hidden>${mathHtml}</div>
-      <div class="subview-panel" data-pane="attacks" hidden>${attacksHtmlPanel}</div>
-      <div class="subview-panel" data-pane="sources" hidden>${refsHtmlPanel}</div>
+      <div class="subview-panel" id="${subviewId('overview')}-panel" role="tabpanel" aria-labelledby="${subviewId('overview')}-tab" data-pane="overview">${overviewHtml}</div>
+      <div class="subview-panel" id="${subviewId('math')}-panel" role="tabpanel" aria-labelledby="${subviewId('math')}-tab" data-pane="math" hidden>${mathHtml}</div>
+      <div class="subview-panel" id="${subviewId('attacks')}-panel" role="tabpanel" aria-labelledby="${subviewId('attacks')}-tab" data-pane="attacks" hidden>${attacksHtmlPanel}</div>
+      <div class="subview-panel" id="${subviewId('sources')}-panel" role="tabpanel" aria-labelledby="${subviewId('sources')}-tab" data-pane="sources" hidden>${refsHtmlPanel}</div>
     `;
 
 		// Wire sub-tab switching (delegated since detail is rebuilt each family
 		// switch, so adding once at outer scope wouldn't work).
 		const subTabs = Array.from(detail.querySelectorAll<HTMLButtonElement>('.subview-tab'));
 		const subPanels = Array.from(detail.querySelectorAll<HTMLElement>('.subview-panel'));
-		subTabs.forEach((tab) => {
-			tab.addEventListener('click', () => {
-				const view = tab.dataset.view!;
-				subTabs.forEach((t) => {
-					const active = t === tab;
-					t.classList.toggle('is-active', active);
-					t.setAttribute('aria-selected', String(active));
-				});
-				subPanels.forEach((p) => {
-					p.hidden = p.dataset.pane !== view;
-				});
+		wireTablist(subTabs, (tab) => {
+			const view = tab.dataset.view!;
+			subPanels.forEach((panel) => {
+				panel.hidden = panel.dataset.pane !== view;
 			});
 		});
 
@@ -466,7 +462,10 @@ function renderExplorer(): HTMLElement {
 	detail.addEventListener('click', (e) => {
 		const btn = (e.target as HTMLElement).closest('[data-pin]') as HTMLButtonElement | null;
 		if (!btn) return;
-		togglePin(btn.dataset.pin!);
+		const name = btn.dataset.pin!;
+		togglePin(name);
+		Array.from(detail.querySelectorAll<HTMLButtonElement>('[data-pin]'))
+			.find((candidate) => candidate.dataset.pin === name)?.focus();
 	});
 
 	// Re-render the active family detail whenever pins change so the pin
@@ -714,7 +713,7 @@ function renderHandshakeCalculator(): HTMLElement {
 		host.innerHTML = opts
 			.map(
 				(o) =>
-					`<button type="button" role="radio" aria-checked="${state.chainDepth === o.d}" class="hs-chain-btn ${state.chainDepth === o.d ? 'is-active' : ''}" data-depth="${o.d}">${o.label}</button>`,
+					`<button type="button" role="radio" tabindex="${state.chainDepth === o.d ? 0 : -1}" aria-checked="${state.chainDepth === o.d}" class="hs-chain-btn ${state.chainDepth === o.d ? 'is-active' : ''}" data-depth="${o.d}">${o.label}</button>`,
 			)
 			.join('');
 	}
@@ -753,7 +752,7 @@ function renderHandshakeCalculator(): HTMLElement {
 
 	function chipMarkup(group: 'kem' | 'sig', name: string, schemeName: string, family: string, broken: boolean): string {
 		const isActive = name === schemeName;
-		return `<button type="button" role="radio" class="hs-chip ${isActive ? 'is-active' : ''} ${broken ? 'is-broken' : ''}" aria-checked="${isActive}" data-group="${group}" data-name="${name}"><span class="hs-chip-name">${name}</span><span class="hs-chip-fam">${family}${broken ? ' \u00b7 broken' : ''}</span></button>`;
+		return `<button type="button" role="radio" tabindex="${isActive ? 0 : -1}" class="hs-chip ${isActive ? 'is-active' : ''} ${broken ? 'is-broken' : ''}" aria-checked="${isActive}" data-group="${group}" data-name="${name}"><span class="hs-chip-name">${name}</span><span class="hs-chip-fam">${family}${broken ? ' \u00b7 broken' : ''}</span></button>`;
 	}
 
 	function renderChips(): void {
@@ -931,9 +930,11 @@ function renderHandshakeCalculator(): HTMLElement {
 		}
 		const chainBtn = target.closest('.hs-chain-btn') as HTMLButtonElement | null;
 		if (chainBtn) {
-			state.chainDepth = Number(chainBtn.dataset.depth) as 0 | 1 | 2;
+			const depth = Number(chainBtn.dataset.depth) as 0 | 1 | 2;
+			state.chainDepth = depth;
 			renderChain();
 			paint();
+			section.querySelector<HTMLButtonElement>(`.hs-chain-btn[data-depth="${depth}"]`)?.focus();
 			return;
 		}
 		const chip = target.closest('.hs-chip') as HTMLButtonElement | null;
@@ -944,6 +945,25 @@ function renderHandshakeCalculator(): HTMLElement {
 		else state.sigName = name;
 		renderChips();
 		paint();
+		Array.from(section.querySelectorAll<HTMLButtonElement>(`.hs-chip[data-group="${group}"]`))
+			.find((candidate) => candidate.dataset.name === name)?.focus();
+	});
+
+	section.addEventListener('keydown', (e) => {
+		const radio = (e.target as HTMLElement).closest<HTMLButtonElement>('[role="radio"]');
+		if (!radio) return;
+		const group = radio.closest<HTMLElement>('[role="radiogroup"]');
+		if (!group) return;
+		const radios = Array.from(group.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+		const current = radios.indexOf(radio);
+		let next = -1;
+		if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (current + 1) % radios.length;
+		else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (current - 1 + radios.length) % radios.length;
+		else if (e.key === 'Home') next = 0;
+		else if (e.key === 'End') next = radios.length - 1;
+		if (next < 0) return;
+		e.preventDefault();
+		radios[next].click();
 	});
 
 	const hybridToggle = section.querySelector('#hs-hybrid') as HTMLInputElement;
@@ -1080,7 +1100,7 @@ function renderLatticeViz(): HTMLElement {
         <p class="section-kicker">See it</p>
         <h2>What "Short Vector" Means</h2>
         <p class="section-footnote">
-          Drag <span class="lat-b1-name">b₁</span> and <span class="lat-b2-name">b₂</span> to reshape the lattice — the highlighted vector is always the shortest non-zero lattice point. SVP in 2D is trivial; ML-KEM hides a secret in a noisy version of this picture in <strong>512 to 1,024 dimensions</strong> — a module of rank k = 2 to 4 over a degree-256 ring (FIPS 203, Table 2) — where finding short vectors is conjectured hard for both classical and quantum computers.
+          Drag <span class="lat-b1-name">b₁</span> and <span class="lat-b2-name">b₂</span> to reshape a full-rank 2D lattice — the highlighted vector is its shortest non-zero lattice point. The parallel preset instead forms a rank-one lattice, which this 2D reducer identifies but does not reduce. SVP in 2D is trivial; ML-KEM hides a secret in a noisy version of this picture in <strong>512 to 1,024 dimensions</strong> — a module of rank k = 2 to 4 over a degree-256 ring (FIPS 203, Table 2) — where finding short vectors is conjectured hard for both classical and quantum computers.
         </p>
       </div>
     </div>
@@ -1125,7 +1145,7 @@ function renderLatticeViz(): HTMLElement {
           <button type="button" class="hs-preset" data-lat-preset="orthogonal">Orthogonal basis</button>
           <button type="button" class="hs-preset" data-lat-preset="bad">Bad (long, skewed) basis</button>
           <button type="button" class="hs-preset" data-lat-preset="hex">Hexagonal lattice</button>
-          <button type="button" class="hs-preset" data-lat-preset="degenerate">Parallel (not a lattice)</button>
+          <button type="button" class="hs-preset" data-lat-preset="degenerate">Parallel (rank-one lattice)</button>
           <button type="button" class="hs-preset" data-lat-preset="step">Lagrange–Gauss: one step</button>
           <button type="button" class="hs-preset" data-lat-preset="reduce-all">Run to fixed point</button>
         </div>
@@ -1169,7 +1189,7 @@ function renderLatticeViz(): HTMLElement {
 		stepNo++;
 		const order = s.swapped ? 'swap b₁ ↔ b₂ (‖b₂‖ was shorter)' : 'already ordered, ‖b₁‖ ≤ ‖b₂‖';
 		if (s.degenerate) {
-			return `<strong>Step ${stepNo}</strong> · ${order} · the shorter vector is now <strong>(0, 0)</strong> — the two starting vectors were parallel, so they span a line, not a 2D lattice. Reduction halts: there is no shortest non-zero vector to find.`;
+			return `<strong>Step ${stepNo}</strong> · ${order} · the generators are parallel, so their integer span is a rank-one lattice. This full-rank 2D reducer halts without presenting (0, 0) as a shortest vector; use a rank-one reduction to find that lattice's shortest generator.`;
 		}
 		if (s.done) {
 			return `<strong>Step ${stepNo}</strong> · ${order} · μ = 0 → nothing left to subtract. <strong>Fixed point:</strong> the basis is Lagrange-reduced and b₁ is a shortest non-zero vector.`;
@@ -1289,7 +1309,7 @@ function renderLatticeViz(): HTMLElement {
 		(section.querySelector('.lat-b2-text') as HTMLElement).textContent = format(b2);
 		(section.querySelector('.lat-short-text') as HTMLElement).textContent = s
 			? `${s.a}·b₁ + ${s.b}·b₂ = (${s.x.toFixed(2)}, ${s.y.toFixed(2)}) · ‖·‖ = ${norm(s).toFixed(3)}`
-			: 'undefined — b₁ and b₂ are parallel, so they span a line, not a 2D lattice';
+			: 'not computed — parallel generators form a rank-one lattice outside this 2D reducer';
 		(section.querySelector('.lat-prod') as HTMLElement).textContent = (norm(b1) * norm(b2)).toFixed(3);
 		const det = determinant();
 		(section.querySelector('.lat-det') as HTMLElement).textContent = det.toFixed(3);
@@ -1301,7 +1321,10 @@ function renderLatticeViz(): HTMLElement {
 		const verdict = section.querySelector('#lat-verdict') as HTMLElement;
 		let label: string;
 		let tone: string;
-		if (!Number.isFinite(defect) || defect > 50) {
+		if (!Number.isFinite(defect)) {
+			label = 'Rank-one lattice — parallel generators are outside the 2D reducer';
+			tone = 'lat-verdict--mid';
+		} else if (defect > 50) {
 			label = 'Near-singular — basis vectors are almost parallel';
 			tone = 'lat-verdict--bad';
 		} else if (defect > 4) {

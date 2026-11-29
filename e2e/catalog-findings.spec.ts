@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('.');
+});
+
+test('UOV medians, NIST category 4, and HQC selection status match their sources', async ({ page }) => {
+  await page.locator('#family-tab-multivariate').click();
+  const uov = page.locator('[data-scheme="UOV (uov-Ip)"]');
+  await expect(uov).toContainText('3,275,886');
+  await expect(uov).toContainText('117,422');
+  await expect(uov).toContainText('74,252');
+  await expect(uov).toContainText('Skylake Xeon E3-1275 v5');
+
+  await page.locator('#info-tab-nist-categories').click();
+  const category4 = page.getByRole('row').filter({ has: page.getByRole('cell', { name: '4', exact: true }) });
+  await expect(category4).toContainText('2^210 classical gates');
+  await expect(category4).toContainText('SHA3-384');
+
+  const hqc = page.locator('.tl-event').filter({ hasText: 'HQC selected as second KEM' });
+  await expect(hqc.locator('.tl-kind')).toHaveText('Milestone');
+  await expect(hqc).toContainText('chooses HQC');
+});
+
+test('nested family tabs expose relationships and support roving arrow navigation', async ({ page }) => {
+  const overview = page.locator('.subview-tab[data-view="overview"]');
+  await overview.focus();
+  await overview.press('ArrowRight');
+
+  const math = page.locator('.subview-tab[data-view="math"]');
+  await expect(math).toBeFocused();
+  await expect(math).toHaveAttribute('aria-selected', 'true');
+  await expect(math).toHaveAttribute('tabindex', '0');
+  const panelId = await math.getAttribute('aria-controls');
+  expect(panelId).toBeTruthy();
+  await expect(page.locator(`#${panelId}`)).toBeVisible();
+  await expect(page.locator(`#${panelId}`)).toHaveAttribute('aria-labelledby', await math.getAttribute('id') ?? '');
+});
+
+test('handshake radio groups move selection and retain focus through rerender', async ({ page }) => {
+  const kemGroup = page.getByRole('radiogroup', { name: 'Choose a KEM' });
+  const selected = kemGroup.getByRole('radio', { checked: true });
+  await selected.focus();
+  await selected.press('ArrowRight');
+
+  const next = kemGroup.getByRole('radio', { checked: true });
+  await expect(next).toBeFocused();
+  await expect(next).toHaveAttribute('tabindex', '0');
+  await expect(kemGroup.getByRole('radio', { checked: false }).first()).toHaveAttribute('tabindex', '-1');
+
+  const chain = page.getByRole('radiogroup', { name: 'Cert chain depth' });
+  await chain.getByRole('radio', { checked: true }).focus();
+  await chain.getByRole('radio', { checked: true }).press('End');
+  await expect(chain.getByRole('radio', { name: '2', checked: true })).toBeFocused();
+});
+
+test('pinning a scheme restores focus to the updated pin control', async ({ page }) => {
+  const pin = page.locator('.pin-btn').first();
+  await pin.focus();
+  await pin.press('Enter');
+  await expect(pin).toHaveAttribute('aria-pressed', 'true');
+  await expect(pin).toBeFocused();
+});
