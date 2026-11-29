@@ -6,6 +6,9 @@ test.beforeEach(async ({ page }) => {
 
 test('UOV medians, NIST category 4, and HQC selection status match their sources', async ({ page }) => {
   await page.locator('#family-tab-multivariate').click();
+  const rainbow = page.locator('[data-scheme="Rainbow (Ia)"]');
+  await expect(rainbow).toContainText('Round 3 finalist');
+  await expect(rainbow).toContainText('SL 1 parameters from the second-round submission');
   const uov = page.locator('[data-scheme="UOV (uov-Ip)"]');
   await expect(uov).toContainText('3,275,886');
   await expect(uov).toContainText('117,422');

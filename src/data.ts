@@ -587,7 +587,7 @@ export const FAMILIES: Family[] = [
 				securityCategory: 1,
 				performance: 'Verification very fast; signing fast. Broken \u2014 not deployable. Shown here for cryptanalytic history.',
 				cyclesNote: 'keygen \u2248 30M \u00b7 sign \u2248 50k \u00b7 verify \u2248 30k cycles (pre-break ref impl, Skylake)',
-				note: 'Layered Oil-and-Vinegar trapdoor; Beullens\u2019s 2022 simple attack recovers the secret key in a weekend on a laptop.',
+				note: 'Layered Oil-and-Vinegar trapdoor. Beullens\u2019s 2022 simple attack averaged about 53 laptop hours for SL 1 parameters from the second-round submission. The Round 3 finalist label on this row describes the scheme\u2019s selection history.',
 			},
 			{
 				name: 'UOV (uov-Ip)',
