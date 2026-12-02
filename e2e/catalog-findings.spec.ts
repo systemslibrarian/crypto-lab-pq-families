@@ -65,6 +65,32 @@ test('pinning a scheme restores focus to the updated pin control', async ({ page
   await expect(pin).toBeFocused();
 });
 
+test('removing drawer pins keeps the active family view and keyboard position', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.locator('.pin-btn').nth(0).press('Enter');
+  await page.locator('.pin-btn').nth(1).press('Enter');
+  const math = page.getByRole('tab', { name: 'Math', exact: true });
+  await math.press('Enter');
+  const unpins = page.locator('.pinned-drawer [data-unpin]');
+  await unpins.first().press('Enter');
+
+  await expect(math).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel', { name: 'Math', exact: true })).toBeVisible();
+  await expect(unpins).toHaveCount(1);
+  await expect(unpins.first()).toBeFocused();
+
+  await unpins.first().press('Enter');
+  await expect(page.locator('.pinned-drawer')).toBeHidden();
+  await expect(page.locator('.family-tabs [aria-selected="true"]')).toBeFocused();
+  await expect(math).toHaveAttribute('aria-selected', 'true');
+
+  await page.getByRole('tab', { name: 'Overview', exact: true }).press('Enter');
+  await page.locator('.pin-btn').first().press('Enter');
+  await page.getByRole('button', { name: 'Clear all', exact: true }).press('Enter');
+  await expect(page.locator('.pinned-drawer')).toBeHidden();
+  await expect(page.locator('.family-tabs [aria-selected="true"]')).toBeFocused();
+});
+
 test('the stack picker keeps keyboard position and separates compact examples from deployment status', async ({ page }) => {
   const need = page.getByRole('radiogroup', { name: 'What do you need?' });
   const priority = page.getByRole('radiogroup', { name: 'What matters most?' });
