@@ -64,3 +64,26 @@ test('pinning a scheme restores focus to the updated pin control', async ({ page
   await expect(pin).toHaveAttribute('aria-pressed', 'true');
   await expect(pin).toBeFocused();
 });
+
+test('Prange sliders expose the exact inputs used by the calculation', async ({ page }) => {
+  const n = page.locator('#isd-n');
+  const k = page.locator('#isd-k');
+  const t = page.locator('#isd-t');
+  const bits = page.locator('.isd-bits');
+
+  await page.locator('[data-isd-preset="mc-348864"]').click();
+  await expect(n).toHaveValue('3488');
+  await expect(k).toHaveValue('2720');
+  await expect(t).toHaveValue('64');
+  await expect(bits).toHaveText('142.8');
+
+  await n.press('Home');
+  await k.press('End');
+  await expect(n).toHaveValue('500');
+  await expect(k).toHaveValue('499');
+  await expect(t).toHaveValue('1');
+  await expect(page.locator('.isd-n-val')).toHaveText('500');
+  await expect(page.locator('.isd-k-val')).toHaveText('499');
+  await expect(page.locator('.isd-t-val')).toHaveText('1');
+  await expect(bits).toHaveText(Math.log2(500).toFixed(1));
+});

@@ -1100,7 +1100,7 @@ function renderLatticeViz(): HTMLElement {
         <p class="section-kicker">See it</p>
         <h2>What "Short Vector" Means</h2>
         <p class="section-footnote">
-          Drag <span class="lat-b1-name">b₁</span> and <span class="lat-b2-name">b₂</span> to reshape a full-rank 2D lattice — the highlighted vector is its shortest non-zero lattice point. The parallel preset instead forms a rank-one lattice, which this 2D reducer identifies but does not reduce. SVP in 2D is trivial; ML-KEM hides a secret in a noisy version of this picture in <strong>512 to 1,024 dimensions</strong> — a module of rank k = 2 to 4 over a degree-256 ring (FIPS 203, Table 2) — where finding short vectors is conjectured hard for both classical and quantum computers.
+          Drag <span class="lat-b1-name">b₁</span> and <span class="lat-b2-name">b₂</span> to reshape a full-rank 2D lattice. The highlighted vector is its shortest non-zero lattice point. The parallel preset forms a rank-one lattice, which this 2D reducer identifies and leaves unchanged. The picture illustrates lattice geometry. ML-KEM instead relies on the difficulty of Module Learning with Errors. Its public equations contain noise, and its secret vector has k polynomials with 256 scalar coefficients each (512, 768 or 1,024 coefficients). See <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf">FIPS 203 §3.2 and Table 2</a>.
         </p>
       </div>
     </div>
@@ -1494,17 +1494,17 @@ function renderISDCalc(): HTMLElement {
     <div class="isd-controls">
       <label class="isd-slider">
         <span class="hero-metric-label">Code length n</span>
-        <input type="range" id="isd-n" min="500" max="8192" step="32" />
+        <input type="range" id="isd-n" min="500" max="8192" step="1" />
         <span class="mono-inline isd-n-val"></span>
       </label>
       <label class="isd-slider">
         <span class="hero-metric-label">Dimension k</span>
-        <input type="range" id="isd-k" min="200" max="8000" step="32" />
+        <input type="range" id="isd-k" min="200" max="8000" step="1" />
         <span class="mono-inline isd-k-val"></span>
       </label>
       <label class="isd-slider">
         <span class="hero-metric-label">Errors t</span>
-        <input type="range" id="isd-t" min="10" max="200" step="1" />
+        <input type="range" id="isd-t" min="1" max="200" step="1" />
         <span class="mono-inline isd-t-val"></span>
       </label>
     </div>
@@ -1553,13 +1553,15 @@ function renderISDCalc(): HTMLElement {
 	const tIn = section.querySelector('#isd-t') as HTMLInputElement;
 
 	function paint(): void {
+		const nk = state.n - state.k;
+		kIn.max = String(Math.min(8000, state.n - 1));
+		tIn.max = String(Math.min(200, nk));
 		nIn.value = String(state.n);
 		kIn.value = String(state.k);
 		tIn.value = String(state.t);
 		(section.querySelector('.isd-n-val') as HTMLElement).textContent = String(state.n);
 		(section.querySelector('.isd-k-val') as HTMLElement).textContent = String(state.k);
 		(section.querySelector('.isd-t-val') as HTMLElement).textContent = String(state.t);
-		const nk = state.n - state.k;
 		const bits = log2Binom(state.n, state.t) - log2Binom(nk, state.t);
 		const valid = state.k < state.n && state.t <= nk && Number.isFinite(bits);
 		const bitsText = valid ? `${bits.toFixed(1)}` : '— (invalid)';
