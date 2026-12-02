@@ -65,6 +65,39 @@ test('pinning a scheme restores focus to the updated pin control', async ({ page
   await expect(pin).toBeFocused();
 });
 
+test('the stack picker keeps keyboard position and separates compact examples from deployment status', async ({ page }) => {
+  const need = page.getByRole('radiogroup', { name: 'What do you need?' });
+  const priority = page.getByRole('radiogroup', { name: 'What matters most?' });
+  const result = page.locator('#rec-result');
+  const onlyKem = need.getByRole('radio', { name: /^KEM only/ });
+  const compact = priority.getByRole('radio', { name: /^Compact output/ });
+
+  await need.getByRole('radio', { checked: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(onlyKem).toBeFocused();
+  await expect(onlyKem).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Tab');
+  await expect(priority.getByRole('radio', { checked: true })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(compact).toBeFocused();
+  await expect(compact).toHaveAttribute('aria-checked', 'true');
+  await expect(result.locator('.rec-line-value').first()).toHaveText('ML-KEM-768 (Kyber)');
+  await expect(result).toContainText('1,088-byte ciphertext');
+  await expect(result).toContainText('BSI advises against using it in new developments');
+
+  await page.keyboard.press('Shift+Tab');
+  await expect(onlyKem).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(need.getByRole('radio', { name: /^Signature only/ })).toBeFocused();
+  await expect(result).toContainText('FIPS 206 is still in development');
+  await page.keyboard.press('ArrowRight');
+  await expect(need.getByRole('radio', { name: /^Both/ })).toBeFocused();
+
+  await page.locator('#family-tab-code').click();
+  await expect(page.locator('[data-scheme="Classic McEliece 348864"]')).toContainText('ISO/IEC 18033-2 Amendment 2');
+});
+
 test('Prange sliders expose the exact inputs used by the calculation', async ({ page }) => {
   const n = page.locator('#isd-n');
   const k = page.locator('#isd-k');

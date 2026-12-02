@@ -199,7 +199,10 @@ it('describes the structural McEliece estimate as a preprint with only a toy rec
 	}
 	expect(code.references.find((r) => r.url === 'https://eprint.iacr.org/2026/1984')).toBeDefined();
 	expect(TIMELINE.find((e) => e.title.includes('Structural estimates'))?.kind).toBe('milestone');
-	expect(findScheme('Classic McEliece 348864').maturity).toBe('research');
+	const classicMcEliece = findScheme('Classic McEliece 348864');
+	expect(classicMcEliece.maturity).toBe('standardized');
+	expect(classicMcEliece.standard).toContain('ISO/IEC 18033-2 Amendment 2');
+	expect(classicMcEliece.standard).toContain('NIST did not select it');
 });
 
 it('keeps family maturity distinct from broken individual schemes', () => {

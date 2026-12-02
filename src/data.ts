@@ -272,13 +272,13 @@ export const FAMILIES: Family[] = [
 		schemes: [
 			{
 				name: 'Classic McEliece 348864',
-				standard: 'Round 4 / draft',
+				standard: 'ISO/IEC 18033-2 Amendment 2. NIST did not select it.',
 				kind: 'KEM',
 				pubKey: 261120,
 				secretKey: 6492,
 				output: 96,
 				outputLabel: 'ciphertext',
-				maturity: 'research',
+				maturity: 'standardized',
 				securityCategory: 1,
 				performance: 'Encap and decap are fast; key generation is far slower — tens of milliseconds at the cycle count below, not seconds (computing a Goppa-code support).',
 				cyclesNote: 'keygen ≈ 150M · encap ≈ 50k · decap ≈ 150k cycles (ref impl, Skylake)',

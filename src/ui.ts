@@ -183,6 +183,24 @@ function wireTablist(
 	};
 }
 
+function wireRadioKeys(root: HTMLElement): void {
+	root.addEventListener('keydown', (e) => {
+		const radio = (e.target as HTMLElement).closest<HTMLButtonElement>('[role="radio"]');
+		const group = radio?.closest<HTMLElement>('[role="radiogroup"]');
+		if (!radio || !group) return;
+		const radios = Array.from(group.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+		const current = radios.indexOf(radio);
+		let next = -1;
+		if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (current + 1) % radios.length;
+		else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (current - 1 + radios.length) % radios.length;
+		else if (e.key === 'Home') next = 0;
+		else if (e.key === 'End') next = radios.length - 1;
+		if (next < 0) return;
+		e.preventDefault();
+		radios[next].click();
+	});
+}
+
 function maturityChip(m: Family['maturity'], brokenYear?: number): string {
 	const tone =
 		m === 'broken'
@@ -949,22 +967,7 @@ function renderHandshakeCalculator(): HTMLElement {
 			.find((candidate) => candidate.dataset.name === name)?.focus();
 	});
 
-	section.addEventListener('keydown', (e) => {
-		const radio = (e.target as HTMLElement).closest<HTMLButtonElement>('[role="radio"]');
-		if (!radio) return;
-		const group = radio.closest<HTMLElement>('[role="radiogroup"]');
-		if (!group) return;
-		const radios = Array.from(group.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
-		const current = radios.indexOf(radio);
-		let next = -1;
-		if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (current + 1) % radios.length;
-		else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (current - 1 + radios.length) % radios.length;
-		else if (e.key === 'Home') next = 0;
-		else if (e.key === 'End') next = radios.length - 1;
-		if (next < 0) return;
-		e.preventDefault();
-		radios[next].click();
-	});
+	wireRadioKeys(section);
 
 	const hybridToggle = section.querySelector('#hs-hybrid') as HTMLInputElement;
 	hybridToggle.addEventListener('change', () => {
@@ -2208,8 +2211,8 @@ const NEEDS: { id: Need; label: string; description: string }[] = [
 const PRIORITIES: { id: Priority; label: string; description: string }[] = [
 	{ id: 'primary', label: 'NIST primary', description: 'Default for most production systems' },
 	{ id: 'diversity', label: 'Algorithmic diversity', description: 'Hedge against lattice problems being weakened' },
-	{ id: 'output', label: 'Smallest output', description: 'Minimise ciphertext / signature bytes on wire' },
-	{ id: 'pk', label: 'Smallest public key', description: 'Minimise the public-key size' },
+	{ id: 'output', label: 'Compact output', description: 'Compare ciphertext or signature sizes' },
+	{ id: 'pk', label: 'Compact public key', description: 'Compare public-key sizes' },
 ];
 
 const RECOMMENDATIONS: Record<string, Recommendation> = {
@@ -2217,7 +2220,7 @@ const RECOMMENDATIONS: Record<string, Recommendation> = {
 		kem: 'ML-KEM-768 (Kyber)',
 		sig: 'ML-DSA-65 (Dilithium)',
 		hybrid: true,
-		rationale: 'The default. Lattice-based ML-KEM and ML-DSA are NIST’s primary picks (FIPS 203 and 204) and have the broadest implementation support today. Adding a classical hybrid hedge is the recommended migration posture.',
+		rationale: 'This example combines NIST’s lattice-based KEM and signature standards (FIPS 203 and 204). A protocol’s migration profile determines whether it uses a classical hybrid.',
 	},
 	'both:diversity': {
 		kem: 'HQC-128',
@@ -2230,14 +2233,14 @@ const RECOMMENDATIONS: Record<string, Recommendation> = {
 		kem: 'ML-KEM-768 (Kyber)',
 		sig: 'Falcon-512',
 		hybrid: false,
-		rationale: 'Falcon produces the smallest signatures of any NIST-selected PQC scheme (≈666 B padded). Paired with ML-KEM, this is the wire-efficiency stack — at the cost of depending on a scheme whose standard, FIPS 206, is still in development.',
+		rationale: 'Falcon-512 illustrates the smaller padded signature (about 666 bytes) among the choices in this calculator. It is paired here with ML-KEM-768 for comparison. FIPS 206 is still in development.',
 		caveat: 'Falcon signing requires careful timing and physical-leakage hardening: ePrint 2026/2124 reports power-trace key recovery on PQClean/ARM Cortex-M4. This preprint is target-specific, not a generic break of Falcon.',
 	},
 	'both:pk': {
 		kem: 'ML-KEM-768 (Kyber)',
 		sig: 'SLH-DSA-128f (SPHINCS+)',
 		hybrid: false,
-		rationale: 'SLH-DSA public keys are just 32 B. Paired with ML-KEM (1.2 KB), the combined pk footprint is hard to beat without going to broken or research-only schemes.',
+		rationale: 'SLH-DSA-128f has a 32-byte public key and ML-KEM-768 has a 1,184-byte encapsulation key. These are the raw sizes before protocol encoding.',
 		caveat: 'You trade pk size for a 17 KB signature.',
 	},
 	'kem:primary': {
@@ -2251,15 +2254,15 @@ const RECOMMENDATIONS: Record<string, Recommendation> = {
 		rationale: 'NIST-selected code-based KEM (2025), giving algorithmic diversity from lattice-based ML-KEM.',
 	},
 	'kem:output': {
-		kem: 'Classic McEliece 348864',
-		hybrid: false,
-			rationale: 'McEliece ciphertexts are tiny (~96 B) and a code-based assumption adds diversity, but a 2026 preprint estimates structural key recovery below generic ISD costs.',
-			caveat: 'The public key is 255 KiB; the new estimates use heuristics and do not show a practical production break. Evaluate both before deployment.',
+		kem: 'ML-KEM-768 (Kyber)',
+		hybrid: true,
+		rationale: 'ML-KEM-768 is the FIPS 203 example used in this calculator. It produces a 1,088-byte ciphertext before protocol overhead.',
+		caveat: 'Classic McEliece 348864 has a 96-byte ciphertext and a 255 KiB public key. BSI advises against using it in new developments or when planning new cryptographic applications.',
 	},
 	'kem:pk': {
 		kem: 'ML-KEM-768 (Kyber)',
 		hybrid: true,
-		rationale: 'Among unbroken KEMs, ML-KEM has the smallest public key (1184 B). SIKE was smaller but was broken in 2022.',
+		rationale: 'ML-KEM-768 has a 1,184-byte encapsulation key. FIPS 203 also specifies ML-KEM-512 with an 800-byte key and a different security category.',
 	},
 	'sig:primary': {
 		sig: 'ML-DSA-65 (Dilithium)',
@@ -2275,8 +2278,8 @@ const RECOMMENDATIONS: Record<string, Recommendation> = {
 	'sig:output': {
 		sig: 'Falcon-512',
 		hybrid: false,
-		rationale: 'The most compact standardised PQC signature (~666 B), well-suited to bandwidth-tight protocols.',
-		caveat: 'Tricky constant-time sampling — use a vetted library.',
+		rationale: 'Falcon-512 illustrates compact signatures at about 666 bytes in the padded encoding. NIST selected Falcon for standardization. FIPS 206 is still in development.',
+		caveat: 'If your application requires a published NIST standard today, compare ML-DSA and SLH-DSA.',
 	},
 	'sig:pk': {
 		sig: 'SLH-DSA-128f (SPHINCS+)',
@@ -2295,17 +2298,18 @@ function renderRecommender(): HTMLElement {
         <p class="section-kicker">Pick a stack</p>
         <h2>What Should You Use?</h2>
         <p class="section-footnote">Two questions, one recommendation. Use it as a starting point, not a verdict — your protocol, threat model, and library support matter too.</p>
+        <p class="section-footnote"><a href="https://csrc.nist.gov/projects/post-quantum-cryptography/post-quantum-cryptography-standardization">NIST status of selected algorithms</a> · <a href="https://www.bsi.bund.de/DE/Service-Navi/Presse/Alle-Meldungen-News/Meldungen/2026/Classic-McEliece_261001.html">BSI guidance on Classic McEliece</a></p>
       </div>
     </div>
 
     <div class="rec-grid">
       <div class="rec-question">
-        <p class="hero-metric-label">What do you need?</p>
-        <div class="rec-chips" data-group="need"></div>
+        <p class="hero-metric-label" id="rec-need-label">What do you need?</p>
+        <div class="rec-chips" data-group="need" role="radiogroup" aria-labelledby="rec-need-label"></div>
       </div>
       <div class="rec-question">
-        <p class="hero-metric-label">What matters most?</p>
-        <div class="rec-chips" data-group="priority"></div>
+        <p class="hero-metric-label" id="rec-priority-label">What matters most?</p>
+        <div class="rec-chips" data-group="priority" role="radiogroup" aria-labelledby="rec-priority-label"></div>
       </div>
     </div>
 
@@ -2322,7 +2326,7 @@ function renderRecommender(): HTMLElement {
 		return options
 			.map(
 				(o) =>
-					`<button type="button" role="radio" aria-checked="${o.id === current}" class="rec-chip ${o.id === current ? 'is-active' : ''}" data-group="${group}" data-id="${o.id}"><span class="rec-chip-label">${o.label}</span><span class="rec-chip-desc">${o.description}</span></button>`,
+					`<button type="button" role="radio" tabindex="${o.id === current ? 0 : -1}" aria-checked="${o.id === current}" class="rec-chip ${o.id === current ? 'is-active' : ''}" data-group="${group}" data-id="${o.id}"><span class="rec-chip-label">${o.label}</span><span class="rec-chip-desc">${o.description}</span></button>`,
 			)
 			.join('');
 	}
@@ -2345,7 +2349,7 @@ function renderRecommender(): HTMLElement {
 
 		const kemLine = r.kem ? `<div class="rec-line"><span class="rec-line-label">KEM</span><span class="rec-line-value">${r.kem}</span></div>` : '';
 		const sigLine = r.sig ? `<div class="rec-line"><span class="rec-line-label">Signature</span><span class="rec-line-value">${r.sig}</span></div>` : '';
-		const hybridLine = `<div class="rec-line"><span class="rec-line-label">Hybrid hedge</span><span class="rec-line-value">${r.hybrid ? 'Recommended' : 'Optional'}</span></div>`;
+		const hybridLine = `<div class="rec-line"><span class="rec-line-label">Classical hybrid in example</span><span class="rec-line-value">${r.hybrid ? 'Included' : 'Off'}</span></div>`;
 		const caveat = r.caveat ? `<p class="rec-caveat">⚠ ${r.caveat}</p>` : '';
 		const tryButton =
 			r.kem && r.sig
@@ -2374,6 +2378,7 @@ function renderRecommender(): HTMLElement {
 			if (group === 'need') state.need = id as Need;
 			else if (group === 'priority') state.priority = id as Priority;
 			paint();
+			section.querySelector<HTMLButtonElement>(`.rec-chip[data-group="${group}"][data-id="${id}"]`)?.focus();
 			return;
 		}
 		const tryBtn = target.closest('.rec-try') as HTMLButtonElement | null;
@@ -2389,6 +2394,7 @@ function renderRecommender(): HTMLElement {
 			);
 		}
 	});
+	wireRadioKeys(section);
 
 	return section;
 }
