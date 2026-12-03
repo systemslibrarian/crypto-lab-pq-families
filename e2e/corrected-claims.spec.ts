@@ -106,10 +106,11 @@ test('SIKE is named a fourth-round candidate and Rainbow the finalist', async ({
   await expect(panel).not.toContainText('isogeny finalists');
 
   const remember = page.locator('#section-remember');
-  await expect(remember).toContainText('Two candidate families were broken in a single year');
+  await expect(remember).toContainText('Two individual candidates were broken in 2022');
   await expect(remember).not.toContainText('Two finalist families');
   // And the 2022 Rainbow break is the simple attack of ePrint 2022/214; the
   // rectangular MinRank attack is Beullens's earlier 2021 result.
-  await expect(remember).toContainText("Beullens's simple attack");
+  await expect(remember).toContainText("Beullens’s attack");
+  await expect(remember).toContainText("Other multivariate and isogeny designs require their own security evaluation.");
   await expect(remember).not.toContainText('rectangular MinRank');
 });

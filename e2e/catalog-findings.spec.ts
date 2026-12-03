@@ -156,3 +156,17 @@ test('Prange sliders expose the exact inputs used by the calculation', async ({ 
   await expect(page.locator('.isd-t-val')).toHaveText('1');
   await expect(bits).toHaveText(Math.log2(500).toFixed(1));
 });
+
+
+test('the stack picker and takeaway distinguish status from family security', async ({ page }) => {
+  const result = page.locator('#rec-result');
+  await page.getByRole('radio', { name: /Algorithmic diversity/ }).click();
+  await expect(result).toContainText('HQC is still awaiting a published NIST standard');
+  await expect(result).toContainText('SLH-DSA standard (FIPS 205)');
+  await page.getByRole('radio', { name: /KEM only/ }).click();
+  await expect(result).toContainText('Its NIST standard is still forthcoming');
+  await expect(result).not.toContainText('SLH-DSA');
+  const remember = page.locator('#section-remember');
+  await expect(remember).toContainText('Two individual candidates were broken in 2022');
+  await expect(remember).toContainText('Other multivariate and isogeny designs require their own security evaluation.');
+});

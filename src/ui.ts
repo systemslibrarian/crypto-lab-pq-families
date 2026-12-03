@@ -2225,7 +2225,7 @@ const RECOMMENDATIONS: Record<string, Recommendation> = {
 		kem: 'HQC-128',
 		sig: 'SLH-DSA-128f (SPHINCS+)',
 		hybrid: true,
-		rationale: 'A non-lattice stack: HQC is the code-based KEM selected in 2025 and SLH-DSA is the hash-based signature in FIPS 205. If a future cryptanalytic advance weakens lattices, neither half of this stack falls.',
+		rationale: 'This comparison combines the code-based HQC candidate selected by NIST in 2025 with the hash-based SLH-DSA standard (FIPS 205). They use different assumptions from lattice-based schemes. HQC is still awaiting a published NIST standard.',
 		caveat: 'SLH-DSA signatures are 17 KB and signing is slow — a deliberate cost of choosing a hash-only assumption.',
 	},
 	'both:output': {
@@ -2250,7 +2250,7 @@ const RECOMMENDATIONS: Record<string, Recommendation> = {
 	'kem:diversity': {
 		kem: 'HQC-128',
 		hybrid: true,
-		rationale: 'NIST-selected code-based KEM (2025), giving algorithmic diversity from lattice-based ML-KEM.',
+		rationale: 'HQC is a code-based KEM selected by NIST in 2025. It illustrates a different family from ML-KEM. Its NIST standard is still forthcoming.',
 	},
 	'kem:output': {
 		kem: 'ML-KEM-768 (Kyber)',
@@ -2906,8 +2906,8 @@ function renderRemember(): HTMLElement {
       <li class="remember-item">
         <span class="remember-num">3</span>
         <div class="remember-body">
-          <p class="remember-title">Two candidate families were broken in a single year — 2022.</p>
-          <p class="panel-copy">Rainbow, the multivariate third-round finalist, fell to Beullens's simple attack; SIKE, an isogeny fourth-round candidate, fell to Castryck–Decru via Kani's theorem. "Post-quantum" is a moving target.</p>
+          <p class="remember-title">Two individual candidates were broken in 2022.</p>
+          <p class="panel-copy">Rainbow, a multivariate third-round finalist, fell to Beullens’s attack. SIKE, an isogeny fourth-round candidate, fell to Castryck–Decru. These results concern specific constructions. Other multivariate and isogeny designs require their own security evaluation.</p>
         </div>
       </li>
       <li class="remember-item">
