@@ -8,9 +8,8 @@ export type Maturity = 'standardized' | 'selected' | 'research' | 'broken';
 
 // NIST PQC security categories (NIST PQC Call for Proposals, §4.A.5).
 // Category 1 ≈ AES-128 exhaustive key search, 3 ≈ AES-192, 5 ≈ AES-256;
-// 2 / 4 are pegged to SHA-256 / SHA-384 collision search. The AES-pegged
-// categories state a classical gate count OR a MAXDEPTH-normalised quantum
-// gate count — see SECURITY_CATEGORIES below for the exact wording.
+// 2 / 4 use 256-bit / 384-bit hash collision benchmarks. The original
+// call's reference estimates use SHA3 for the collision counts.
 export type SecurityCategory = 1 | 2 | 3 | 4 | 5;
 
 export interface Scheme {
@@ -1033,18 +1032,12 @@ export const CLASSICAL_BASELINE: ClassicalBaseline = {
 export const HYBRID_OVERHEAD: ClassicalBaseline = CLASSICAL_BASELINE;
 
 // --- NIST PQC security categories ------------------------------------------
-// Source of the effort floors: NIST's PQC Call for Proposals, §4.A.5. The
-// categories pegged to AES key search are stated there as a pair of thresholds
-// in one metric each — e.g. Category 1 is "2^170/MAXDEPTH quantum gates or
-// 2^143 classical gates". MAXDEPTH is a free parameter (NIST gives 2^40 up to
-// 2^96) bounding how long a serial quantum computation is plausible, so the
-// quantum figure is NOT a bare gate count. Dividing by the largest plausible
-// MAXDEPTH = 2^96 is what produces the 2^74 / 2^137 / 2^202 numbers that
-// circulate; an earlier revision of this file printed those quotients unlabelled
-// beside the raw classical gate counts, mixing two metrics in one cell.
+// Reference attack estimates from NIST's December 2016 Call for Proposals,
+// §4.A.5. The category is defined by its symmetric benchmark. The numeric
+// estimates depend on the attack and execution model, including MAXDEPTH.
 export interface SecurityCategoryDescriptor {
 	level: SecurityCategory;
-	floor: string; // classical effort floor
+	referenceEstimate: string;
 	example: string; // representative classical primitive
 	note: string;
 }
@@ -1052,31 +1045,31 @@ export interface SecurityCategoryDescriptor {
 export const SECURITY_CATEGORIES: SecurityCategoryDescriptor[] = [
 	{
 		level: 1,
-		floor: '≥ 2^143 classical gates, or ≥ 2^170/MAXDEPTH quantum gates',
+		referenceEstimate: '2^143 classical gates or 2^170/MAXDEPTH quantum gates',
 		example: 'Exhaustive key search of AES-128',
 		note: 'Minimum acceptable category — used by Falcon-512, McEliece-348864, HQC-128, SLH-DSA-128f.',
 	},
 	{
 		level: 2,
-		floor: '≥ 2^146 classical gates (collision search; no quantum threshold given)',
-		example: 'Collision search on SHA-256',
-		note: 'Rarely targeted directly; sits between Cat 1 and Cat 3 in cost.',
+		referenceEstimate: '2^146 classical gates (SHA3-256 estimate)',
+		example: 'Collision search on a 256-bit hash',
+		note: 'The reference table lists a classical estimate. The category still calls for evaluating quantum attacks.',
 	},
 	{
 		level: 3,
-		floor: '≥ 2^207 classical gates, or ≥ 2^233/MAXDEPTH quantum gates',
+		referenceEstimate: '2^207 classical gates or 2^233/MAXDEPTH quantum gates',
 		example: 'Exhaustive key search of AES-192',
 		note: 'NIST primaries (ML-KEM-768, ML-DSA-65) target this level — the production sweet spot.',
 	},
 	{
 		level: 4,
-		floor: '≥ 2^210 classical gates (collision search; no quantum threshold given)',
-		example: 'Collision search on SHA3-384',
-		note: 'Hash-collision category between Cat 3 and Cat 5; NIST uses SHA3-384 as the reference primitive.',
+		referenceEstimate: '2^210 classical gates (SHA3-384 estimate)',
+		example: 'Collision search on a 384-bit hash',
+		note: 'The reference table lists a classical estimate. The category still calls for evaluating quantum attacks.',
 	},
 	{
 		level: 5,
-		floor: '≥ 2^272 classical gates, or ≥ 2^298/MAXDEPTH quantum gates',
+		referenceEstimate: '2^272 classical gates or 2^298/MAXDEPTH quantum gates',
 		example: 'Exhaustive key search of AES-256',
 		note: 'Conservative top-tier parameters (ML-KEM-1024, ML-DSA-87, SLH-DSA-256s).',
 	},

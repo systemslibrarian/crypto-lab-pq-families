@@ -280,8 +280,8 @@ describe('corpus structural invariants', () => {
 	it('exposes all five NIST security categories, including SHA3-384 collision search', () => {
 		expect(SECURITY_CATEGORIES.map((c) => c.level)).toEqual([1, 2, 3, 4, 5]);
 		const category4 = SECURITY_CATEGORIES.find((c) => c.level === 4)!;
-		expect(category4.floor).toContain('2^210 classical gates');
-		expect(category4.example).toBe('Collision search on SHA3-384');
+		expect(category4.referenceEstimate).toBe('2^210 classical gates (SHA3-384 estimate)');
+		expect(category4.example).toBe('Collision search on a 384-bit hash');
 	});
 });
 

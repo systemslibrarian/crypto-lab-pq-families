@@ -219,13 +219,13 @@ function securityChip(cat?: SecurityCategory): string {
 		cat === 1
 			? 'AES-128'
 			: cat === 2
-				? 'SHA-256 collision'
+				? '256-bit hash collision'
 				: cat === 3
 					? 'AES-192'
 					: cat === 4
-						? 'SHA3-384 collision'
+						? '384-bit hash collision'
 						: 'AES-256';
-	return `<span class="sec-chip" title="NIST Category ${cat} — effort floor pegged to ${equiv}">Cat ${cat} · ${equiv}</span>`;
+	return `<span class="sec-chip" title="NIST Category ${cat} — benchmark: ${equiv}">Cat ${cat} · ${equiv}</span>`;
 }
 
 function renderHero(): HTMLElement {
@@ -2408,10 +2408,10 @@ function renderInfoTabs(): HTMLElement {
 	const categoriesTable = `
 		<div class="table-shell" role="region" tabindex="0" aria-label="NIST PQC security categories">
 		<table class="math-table" style="min-width:0">
-			<thead><tr><th>Cat</th><th>Effort floor</th><th>Pegged to</th><th>Where it shows up</th></tr></thead>
+			<thead><tr><th>Cat</th><th>2016 reference estimate</th><th>Benchmark</th><th>Context</th></tr></thead>
 			<tbody>${SECURITY_CATEGORIES.map(
 				(c) =>
-					`<tr><td><strong>${c.level}</strong></td><td class="mono-cell">${c.floor}</td><td>${c.example}</td><td>${c.note}</td></tr>`,
+					`<tr><td><strong>${c.level}</strong></td><td class="mono-cell">${c.referenceEstimate}</td><td>${c.example}</td><td>${c.note}</td></tr>`,
 			).join('')}</tbody>
 		</table>
 		</div>`;
@@ -2421,7 +2421,7 @@ function renderInfoTabs(): HTMLElement {
 		'Harvest now': `<p>\u201CHarvest now, decrypt later\u201D is the threat driving urgency today. An adversary can record encrypted traffic now and simply wait for a quantum computer to decrypt it years later. Any data that must stay secret beyond the arrival of quantum computing is already at risk.</p><p>This is why migration to ML-KEM and hybrid key exchange is happening before large quantum computers exist \u2014 the clock on long-lived secrets is already running.</p>`,
 		'Why lattices won': `<p>Lattice schemes hit the sweet spot: kilobyte-scale keys, fast operations, strong security reductions, and the rare ability to support KEMs, signatures, and homomorphic encryption from one foundation. NIST made ML-KEM and ML-DSA its primary standards for exactly this balance.</p><p>Code-based and hash-based families serve as conservative, algorithmically diverse backups. The multivariate finalist Rainbow and the isogeny fourth-round candidate SIKE were broken outright in 2022, underscoring why diversity matters.</p>`,
 		Hybrids: `<p>A correctly constructed robust hybrid can preserve a specified security property when one component remains secure. Simply placing two algorithms together does not establish that guarantee. TLS deployments pairing X25519 with ML-KEM-768 are already widespread.</p><p>The argument depends on the combiner, authentication and downgrade protections. See the proof-wrapper dependency lesson below for a composition where changing only the signature is insufficient.</p>`,
-		'NIST categories': `<p>NIST PQC parameter sets are pinned to one of five <em>security categories</em>, each defined by the effort needed to break a specific symmetric benchmark. The definitions are in NIST\u2019s PQC Call for Proposals, \u00A74.A.5, and they are quoted below in NIST\u2019s own form.</p>${categoriesTable}<p style="margin-top:12px"><strong>Read the two columns as alternatives, not as a pair.</strong> NIST states each AES-pegged category as \u201C2^x/MAXDEPTH quantum gates <em>or</em> 2^y classical gates\u201D. MAXDEPTH is a free parameter bounding how long a serial quantum computation is plausible; NIST suggests anywhere from 2^40 (a year of currently envisioned quantum hardware) to 2^96 (an upper bound). That depth bound is why Grover does not reach the na\u00EFve 2^(n/2) here \u2014 a depth-limited Grover must be run in parallel, and parallelism buys only a square-root-of-the-parallelism saving.</p><p style="margin-top:12px">This is also where a common mix-up comes from: at MAXDEPTH = 2^96 the quantum thresholds reduce to roughly 2^74, 2^137 and 2^202, and those quotients often get printed next to the raw classical gate counts as if the two were the same metric. They are not. Always say which MAXDEPTH you assumed.</p>`,
+		'NIST categories': `<p>NIST defines five security categories using symmetric attack benchmarks. The table separates each benchmark from the attack cost estimates in the <a href="https://csrc.nist.gov/CSRC/media/Projects/Post-Quantum-Cryptography/documents/call-for-proposals-final-dec-2016.pdf#page=17">December 2016 call, §4.A.5</a>.</p>${categoriesTable}<p style="margin-top:12px">The estimates in the AES rows use either classical gate counts or depth-limited quantum gate counts. <code>MAXDEPTH</code> caps the depth of a quantum circuit. The 2016 call considered values from 2^40 to 2^96. At 2^96 its quantum estimates evaluate to 2^74, 2^137 and 2^202 gates. These use a different metric from the classical estimates.</p><p style="margin-top:12px">Gate estimates can change with the cost model. The <a href="https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/call-for-proposals-dig-sig-sept-2022.pdf#page=17">2022 additional-signatures call</a> revised those AES quantum estimates. A security category is a benchmark comparison, and assessing it requires considering relevant classical and quantum attacks.</p>`,
 	};
 
 	const keys = Object.keys(panels);

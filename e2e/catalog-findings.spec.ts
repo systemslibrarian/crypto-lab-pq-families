@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('.');
@@ -17,8 +18,17 @@ test('UOV medians, NIST category 4, and HQC selection status match their sources
 
   await page.locator('#info-tab-nist-categories').click();
   const category4 = page.getByRole('row').filter({ has: page.getByRole('cell', { name: '4', exact: true }) });
+  const categories = page.locator('#info-panel');
+  await expect(categories.getByRole('columnheader', { name: '2016 reference estimate' })).toBeVisible();
+  await expect(categories).toContainText('Gate estimates can change with the cost model.');
+  await expect(categories.getByRole('link', { name: /2022 additional-signatures call/ })).toBeVisible();
   await expect(category4).toContainText('2^210 classical gates');
   await expect(category4).toContainText('SHA3-384');
+  await expect(category4).toContainText('Collision search on a 384-bit hash');
+  await expect(category4).toContainText('The category still calls for evaluating quantum attacks.');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const scan = await new AxeBuilder({ page }).include('#info-panel').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 
   const hqc = page.locator('.tl-event').filter({ hasText: 'HQC selected as second KEM' });
   await expect(hqc.locator('.tl-kind')).toHaveText('Milestone');
