@@ -7,6 +7,8 @@ for (const width of [1280, 380]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('.');
     await page.locator('#info-tab-shor').click();
+    await expect(page.getByText(/Collision search is a different problem/)).toBeVisible();
+    await expect(page.getByText(/cost of the search circuit and a depth budget/)).toBeVisible();
     const comparison = page.locator('#quantum-resource-comparison');
     await expect(comparison).toBeVisible();
     await expect(comparison.locator('[data-estimate="gidney-ekera-2019"]')).toHaveText('Approximately 20 million noisy qubits');

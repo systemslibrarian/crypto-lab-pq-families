@@ -953,7 +953,7 @@ export const TIMELINE: TimelineEvent[] = [
 		year: 1996,
 		title: 'Grover’s algorithm',
 		kind: 'milestone',
-		body: 'Quantum search gives a quadratic speedup against generic preimage problems — the reason AES-256 and SHA-384 stay on the recommended list while everything asymmetric had to be rebuilt.',
+		body: 'Grover gives a quadratic query speedup for unstructured search, such as idealized exhaustive key search or a generic preimage search. Different attack goals have different costs.',
 	},
 	{
 		year: 2005,
@@ -1133,7 +1133,7 @@ export const GLOSSARY: GlossaryEntry[] = [
 	},
 	{
 		term: 'Grover’s algorithm',
-		def: 'A quadratic quantum speedup for unstructured search. Halves the effective bit security of symmetric primitives — the reason AES-256 and SHA-384 stay on the recommended list.',
+		def: 'Quadratic query speedup for unstructured search. For ideal unstructured search, the quantum query count scales with the square root of the number of possibilities. Hardware, circuit depth and the attack goal determine the cost of a concrete attack.',
 	},
 	{
 		term: 'Hybrid (in PQ deployment)',
