@@ -7,13 +7,14 @@ import { expect, test } from '@playwright/test';
  * the source actually prints, and asserts the wrong one is gone.
  */
 
-test('the lattice dimension is the module dimension, not the ring degree', async ({ page }) => {
+test('the lattice caption distinguishes module coefficients from the ring degree', async ({ page }) => {
   await page.goto('.');
   // FIPS 203 Table 2: ring degree n = 256, module dimension k in {2, 3, 4}, so
-  // the lattice is k*256 = 512, 768 or 1,024 dimensions.
+  // FIPS 203 counts k polynomials with 256 scalar coefficients apiece.
   const footnote = page.locator('#section-lattice .section-footnote');
-  await expect(footnote).toContainText('512 to 1,024 dimensions');
-  await expect(footnote).toContainText('k = 2 to 4');
+  await expect(footnote).toContainText('k polynomials with 256 scalar coefficients each');
+  await expect(footnote).toContainText('512, 768 or 1,024 coefficients');
+  await expect(footnote).toContainText('Module Learning with Errors');
   await expect(footnote).not.toContainText('in 256 dimensions');
 });
 
