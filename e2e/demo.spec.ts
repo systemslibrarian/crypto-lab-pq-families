@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -223,7 +224,7 @@ test.describe('Lagrange–Gauss reduction trace', () => {
   test('a parallel pair is reported as a rank-one lattice outside the 2D reducer', async ({ page }) => {
     await gotoLab(page);
     await page.locator('[data-lat-preset="degenerate"]').click();
-    await expect(page.locator('.lat-short-text')).toContainText('rank-one lattice');
+    await expect(page.locator('.lat-short-text')).toContainText(/rank-one lattice/i);
     await expect(page.locator('.lat-defect')).toHaveText('∞');
     await expect(page.locator('#lat-verdict')).toContainText('Rank-one lattice');
 
@@ -238,6 +239,38 @@ test.describe('Lagrange–Gauss reduction trace', () => {
     await expect(page.locator('#lat-steps li')).not.toContainText(
       'b₁ is a shortest non-zero vector',
     );
+  });
+
+  test('a small nonzero dot product is reported as nearly orthogonal', async ({ page }) => {
+    await gotoLab(page);
+    await page.locator('[data-lat-preset="orthogonal"]').click();
+    await expect(page.locator('.lat-defect')).toHaveText('1.000');
+    await page.locator('.lat-handle--b2').press('ArrowRight');
+    await expect(page.locator('.lat-b2-text')).toHaveText('(0.25, 2.00)');
+    await expect(page.locator('.lat-defect')).toHaveText('1.008');
+    await expect(page.locator('#lat-verdict')).toContainText('nearly orthogonal');
+  });
+
+  test('zero generators give only the origin and no shortest vector', async ({ page }) => {
+    await gotoLab(page);
+    await page.locator('[data-lat-preset="orthogonal"]').click();
+    const b1 = page.locator('.lat-handle--b1');
+    const b2 = page.locator('.lat-handle--b2');
+    for (let i = 0; i < 3; i++) await b1.press('Shift+ArrowLeft');
+    await expect(page.locator('#lat-verdict')).toContainText('Rank-one lattice');
+    for (let i = 0; i < 2; i++) await b2.press('Shift+ArrowDown');
+    await expect(page.locator('.lat-b1-text')).toHaveText('(0.00, 0.00)');
+    await expect(page.locator('.lat-b2-text')).toHaveText('(0.00, 0.00)');
+    await expect(page.locator('#lat-verdict')).toContainText('Rank-zero lattice');
+    await expect(page.locator('.lat-short-text')).toHaveText('No nonzero vector exists');
+    await expect(page.locator('.lat-short')).toBeHidden();
+    await page.locator('[data-lat-preset="reduce-all"]').click();
+    const steps = page.locator('#lat-steps');
+    await expect(steps).toContainText('both generators are zero');
+    await expect(steps).not.toContainText('Fixed point');
+    const scan = await new AxeBuilder({ page }).include('#section-lattice')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(scan.violations).toEqual([]);
   });
 
   test('choosing a new basis discards the trace it no longer describes', async ({ page }) => {

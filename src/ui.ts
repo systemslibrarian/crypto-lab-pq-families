@@ -19,7 +19,9 @@ import {
 import {
 	absorbSignature,
 	bitAt,
+	basisReductionLimit,
 	determinant as latDeterminant,
+	dot as latDot,
 	differingBits,
 	digestCoveredBy,
 	digestMessage,
@@ -1191,7 +1193,13 @@ function renderLatticeViz(): HTMLElement {
 		stepNo++;
 		const order = s.swapped ? 'swap b₁ ↔ b₂ (‖b₂‖ was shorter)' : 'already ordered, ‖b₁‖ ≤ ‖b₂‖';
 		if (s.degenerate) {
-			return `<strong>Step ${stepNo}</strong> · ${order} · the generators are parallel, so their integer span is a rank-one lattice. This full-rank 2D reducer halts without presenting (0, 0) as a shortest vector; use a rank-one reduction to find that lattice's shortest generator.`;
+			const limit = basisReductionLimit(s.before.b1, s.before.b2);
+			const reason = limit === 'rank-zero'
+				? 'both generators are zero, so there is no nonzero vector'
+				: limit === 'rank-one'
+					? 'the integer span is a rank-one lattice, outside this full-rank 2D reducer'
+					: 'the determinant is too small relative to the vector lengths for this numerical reduction';
+			return `<strong>Step ${stepNo}</strong> · ${order} · reduction stopped: ${reason}.`;
 		}
 		if (s.done) {
 			return `<strong>Step ${stepNo}</strong> · ${order} · μ = 0 → nothing left to subtract. <strong>Fixed point:</strong> the basis is Lagrange-reduced and b₁ is a shortest non-zero vector.`;
@@ -1309,9 +1317,17 @@ function renderLatticeViz(): HTMLElement {
 		// readouts
 		(section.querySelector('.lat-b1-text') as HTMLElement).textContent = format(b1);
 		(section.querySelector('.lat-b2-text') as HTMLElement).textContent = format(b2);
+		const limit = basisReductionLimit(b1, b2);
+		const limitLabels = {
+			'rank-zero': 'Rank-zero lattice — both generators are zero',
+			'rank-one': 'Rank-one lattice — outside this full-rank 2D reducer',
+			'near-parallel': 'Nearly parallel — determinant too small for numerical reduction',
+		};
 		(section.querySelector('.lat-short-text') as HTMLElement).textContent = s
 			? `${s.a}·b₁ + ${s.b}·b₂ = (${s.x.toFixed(2)}, ${s.y.toFixed(2)}) · ‖·‖ = ${norm(s).toFixed(3)}`
-			: 'not computed — parallel generators form a rank-one lattice outside this 2D reducer';
+			: limit === 'rank-zero'
+				? 'No nonzero vector exists'
+				: `Shortest vector not computed${limit ? `: ${limitLabels[limit]}` : ''}`;
 		(section.querySelector('.lat-prod') as HTMLElement).textContent = (norm(b1) * norm(b2)).toFixed(3);
 		const det = determinant();
 		(section.querySelector('.lat-det') as HTMLElement).textContent = det.toFixed(3);
@@ -1323,8 +1339,8 @@ function renderLatticeViz(): HTMLElement {
 		const verdict = section.querySelector('#lat-verdict') as HTMLElement;
 		let label: string;
 		let tone: string;
-		if (!Number.isFinite(defect)) {
-			label = 'Rank-one lattice — parallel generators are outside the 2D reducer';
+		if (limit) {
+			label = limitLabels[limit];
 			tone = 'lat-verdict--mid';
 		} else if (defect > 50) {
 			label = 'Near-singular — basis vectors are almost parallel';
@@ -1333,13 +1349,13 @@ function renderLatticeViz(): HTMLElement {
 			label = 'Bad basis — long, near-parallel; hides short vectors well';
 			tone = 'lat-verdict--bad';
 		} else if (defect > 1.5) {
-			label = 'Decent basis — partially reduced';
+			label = 'Moderate defect — basis vectors are skewed';
 			tone = 'lat-verdict--mid';
-		} else if (defect > 1.05) {
-			label = 'Good basis — short and nearly orthogonal';
+		} else if (latDot(b1, b2) !== 0) {
+			label = 'Good basis — nearly orthogonal';
 			tone = 'lat-verdict--good';
 		} else {
-			label = 'Optimal — basis vectors are orthogonal';
+			label = 'Orthogonal basis — defect is 1';
 			tone = 'lat-verdict--good';
 		}
 		verdict.className = `lat-verdict ${tone}`;

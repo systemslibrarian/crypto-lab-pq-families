@@ -260,6 +260,17 @@ export function determinant(b1: Vec2, b2: Vec2): number {
 	return Math.abs(b1.x * b2.y - b1.y * b2.x);
 }
 
+/** Why this numerical 2D reduction cannot proceed on the given pair. */
+export function basisReductionLimit(b1: Vec2, b2: Vec2): 'rank-zero' | 'rank-one' | 'near-parallel' | null {
+	const n1 = norm(b1);
+	const n2 = norm(b2);
+	if (n1 === 0 && n2 === 0) return 'rank-zero';
+
+	const det = determinant(b1, b2);
+	if (det === 0) return 'rank-one';
+	return det <= 1e-9 * n1 * n2 ? 'near-parallel' : null;
+}
+
 // Orthogonality defect: ‖b1‖·‖b2‖ / det. Equals 1 iff b1 ⟂ b2; grows as the
 // basis becomes skewed. Infinity for a degenerate (parallel) basis.
 export function orthogonalityDefect(b1: Vec2, b2: Vec2): number {
@@ -314,11 +325,8 @@ export type LagrangeStep = {
 	/** True when this step changed nothing: the basis is Lagrange-reduced. */
 	done: boolean;
 	/**
-	 * The pair spans a line (or a point), not a full-rank 2D lattice. A rationally
-	 * dependent pair can still generate a rank-one lattice. Reduction halts here
-	 * and there is no shortest NON-ZERO vector for it to have found — reporting
-	 * `done` without this flag would let a caller present the zero vector, or a
-	 * float-noise vector of length 1e-16, as the answer.
+	 * The pair is rank zero, rank one, or too close to parallel for this
+	 * numerical 2D reducer. No shortest vector was computed in this step.
 	 */
 	degenerate: boolean;
 };
@@ -332,13 +340,9 @@ export function lagrangeGaussStepDetailed(b1: Vec2, b2: Vec2): LagrangeStep {
 		b2 = tmp;
 		swapped = true;
 	}
-	// Same rank test shortestVector() uses, and for the same reason: an exact
-	// `det === 0` check is useless in floating point, because a parallel pair
-	// reduces to a vector of length ~1e-16 rather than to exactly (0, 0) and the
-	// next μ then divides by that noise. The determinant is invariant under the
-	// unimodular operations below, so testing it each step is testing the input.
-	const scale = norm(b1) * norm(b2);
-	if (!(scale > 0) || determinant(b1, b2) <= 1e-9 * scale) {
+	// Reject the same boundaries as shortestVector(), including roundoff
+	// near a singular basis.
+	if (basisReductionLimit(b1, b2) !== null) {
 		return { swapped, mu: 0, before, after: { b1, b2 }, done: true, degenerate: true };
 	}
 	const d = dot(b1, b1);
@@ -386,10 +390,7 @@ export type ShortestVector = { x: number; y: number; a: number; b: number };
  * the case is outside the 2D reducer than to highlight an arbitrary vector.
  */
 export function shortestVector(b1: Vec2, b2: Vec2): ShortestVector | null {
-	const scale = norm(b1) * norm(b2);
-	if (!(scale > 0) || determinant(b1, b2) <= 1e-9 * scale) {
-		return null;
-	}
+	if (basisReductionLimit(b1, b2) !== null) return null;
 
 	let v1 = b1;
 	let v2 = b2;

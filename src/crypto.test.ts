@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
 	absorbSignature,
+	basisReductionLimit,
 	bitAt,
 	determinant,
 	differingBits,
@@ -235,6 +236,18 @@ describe('isdPrangeBits (Prange work in log2 bits)', () => {
 // 2D lattice geometry + Lagrange–Gauss reduction.
 // =====================================================================
 describe('lattice geometry helpers', () => {
+	it('distinguishes zero rank, one rank and a numerically near-parallel full-rank pair', () => {
+		const zero = { x: 0, y: 0 };
+		const axis = { x: 1, y: 0 };
+		const near = { x: 1, y: 1e-10 };
+		expect(basisReductionLimit(zero, zero)).toBe('rank-zero');
+		expect(basisReductionLimit(zero, axis)).toBe('rank-one');
+		expect(determinant(axis, near)).toBe(1e-10);
+		expect(basisReductionLimit(axis, near)).toBe('near-parallel');
+		expect(shortestVector(axis, near)).toBeNull();
+		expect(lagrangeGaussStepDetailed(axis, near).degenerate).toBe(true);
+	});
+
 	it('norm and determinant on a unit square basis', () => {
 		expect(norm({ x: 3, y: 4 })).toBe(5);
 		expect(determinant({ x: 1, y: 0 }, { x: 0, y: 1 })).toBe(1);
