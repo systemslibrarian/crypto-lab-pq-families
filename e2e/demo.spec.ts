@@ -186,7 +186,11 @@ test.describe('Lagrange–Gauss reduction trace', () => {
     const defectBefore = Number(await page.locator('.lat-defect').textContent());
     expect(defectBefore).toBeGreaterThan(4);
     expect(Number.isFinite(defectBefore)).toBe(true); // full rank: a real lattice
-    await expect(page.locator('#lat-verdict')).toContainText('Bad basis');
+    await expect(page.locator('#lat-verdict')).toHaveText('Bad basis — high orthogonality defect');
+    await expect(page.locator('.lat-note')).toContainText('Some lattice cryptosystems use a secret short basis');
+    await expect(page.locator('.lat-note')).toContainText('ML-KEM uses noisy module equations');
+    const determinantBefore = await page.locator('.lat-det').textContent();
+    const lengthBefore = (await page.locator('.lat-short-text').textContent())?.split('‖·‖ = ')[1];
 
     // One click = one step, and the step says what it did.
     await page.locator('[data-lat-preset="step"]').click();
@@ -210,6 +214,8 @@ test.describe('Lagrange–Gauss reduction trace', () => {
 
     const defectAfter = Number(await page.locator('.lat-defect').textContent());
     expect(defectAfter).toBeLessThan(defectBefore);
+    await expect(page.locator('.lat-det')).toHaveText(determinantBefore ?? '');
+    await expect(page.locator('.lat-short-text')).toContainText(`‖·‖ = ${lengthBefore}`);
     await expect(page.locator('#lat-verdict')).toContainText('basis');
   });
 

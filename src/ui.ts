@@ -1158,7 +1158,7 @@ function renderLatticeViz(): HTMLElement {
           <ol class="lat-steps" id="lat-steps" aria-labelledby="lat-trace-title"></ol>
           <p class="lat-trace-empty" id="lat-trace-empty">No steps yet. Each step does exactly two things: order the pair so ‖b₁‖ ≤ ‖b₂‖, then subtract μ = ⌊⟨b₁,b₂⟩/⟨b₁,b₁⟩⌉ copies of b₁ from b₂. The reduction stops the first time μ comes out 0 — that is the fixed point, and in two dimensions b₁ is then provably a shortest vector.</p>
         </div>
-        <p class="lat-note">A <em>good</em> basis is short and nearly orthogonal — defect close to 1. Lattice-based cryptography hides the good basis (secret key) behind a bad one (public key). Recovering the good basis from the bad one is the lattice problem.</p>
+        <p class="lat-note">Basis reduction can produce shorter, less skewed vectors for the same lattice. An orthogonality defect near 1 measures how close the vectors are to forming right angles. Some lattice cryptosystems use a secret short basis as a trapdoor. ML-KEM uses noisy module equations (Module Learning with Errors). This 2D demo shows basis reduction and how an integer change of basis preserves the lattice.</p>
       </div>
     </div>
   `;
@@ -1346,7 +1346,7 @@ function renderLatticeViz(): HTMLElement {
 			label = 'Near-singular — basis vectors are almost parallel';
 			tone = 'lat-verdict--bad';
 		} else if (defect > 4) {
-			label = 'Bad basis — long, near-parallel; hides short vectors well';
+			label = 'Bad basis — high orthogonality defect';
 			tone = 'lat-verdict--bad';
 		} else if (defect > 1.5) {
 			label = 'Moderate defect — basis vectors are skewed';
