@@ -231,7 +231,8 @@ test.describe('Lagrange–Gauss reduction trace', () => {
     await gotoLab(page);
     await page.locator('[data-lat-preset="degenerate"]').click();
     await expect(page.locator('.lat-short-text')).toContainText(/rank-one lattice/i);
-    await expect(page.locator('.lat-defect')).toHaveText('∞');
+    await expect(page.locator('.lat-det')).toHaveText('0.000');
+    await expect(page.locator('.lat-defect')).toHaveText('undefined (zero area)');
     await expect(page.locator('#lat-verdict')).toContainText('Rank-one lattice');
 
     await page.locator('[data-lat-preset="reduce-all"]').click();
@@ -268,6 +269,7 @@ test.describe('Lagrange–Gauss reduction trace', () => {
     await expect(page.locator('.lat-b1-text')).toHaveText('(0.00, 0.00)');
     await expect(page.locator('.lat-b2-text')).toHaveText('(0.00, 0.00)');
     await expect(page.locator('#lat-verdict')).toContainText('Rank-zero lattice');
+    await expect(page.locator('.lat-defect')).toHaveText('undefined (zero area)');
     await expect(page.locator('.lat-short-text')).toHaveText('No nonzero vector exists');
     await expect(page.locator('.lat-short')).toBeHidden();
     await page.locator('[data-lat-preset="reduce-all"]').click();

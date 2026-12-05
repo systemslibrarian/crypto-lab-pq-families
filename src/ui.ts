@@ -1141,7 +1141,7 @@ function renderLatticeViz(): HTMLElement {
         <div class="lat-line"><span class="legend-dot" style="background:var(--accent-3)"></span><span><strong>shortest</strong> = <span class="mono-inline lat-short-text"></span></span></div>
         <div class="lat-line lat-line--meta">
           <span>‖b₁‖ · ‖b₂‖ = <span class="mono-inline lat-prod"></span></span>
-          <span>det = <span class="mono-inline lat-det"></span></span>
+          <span>Basis area |det| = <span class="mono-inline lat-det"></span></span>
           <span>orthogonality defect = <span class="mono-inline lat-defect"></span></span>
         </div>
         <div class="lat-verdict" id="lat-verdict"></div>
@@ -1332,9 +1332,9 @@ function renderLatticeViz(): HTMLElement {
 		const det = determinant();
 		(section.querySelector('.lat-det') as HTMLElement).textContent = det.toFixed(3);
 		const defect = orthogonalityDefect(b1, b2);
-		(section.querySelector('.lat-defect') as HTMLElement).textContent = Number.isFinite(defect)
-			? defect.toFixed(3)
-			: '∞';
+		(section.querySelector('.lat-defect') as HTMLElement).textContent = det === 0
+			? 'undefined (zero area)'
+			: defect.toFixed(3);
 
 		const verdict = section.querySelector('#lat-verdict') as HTMLElement;
 		let label: string;
