@@ -1537,7 +1537,7 @@ function renderISDCalc(): HTMLElement {
         <span class="rec-line-value mono-inline isd-qbits"></span>
       </div>
       <div class="rec-line">
-        <span class="rec-line-label">Error-support capture probability</span>
+        <span class="rec-line-label">Probability the information set is error-free</span>
         <span class="rec-line-value mono-inline isd-prob"></span>
       </div>
       <div class="rec-line">
@@ -1588,7 +1588,7 @@ function renderISDCalc(): HTMLElement {
 			? `≈ ${(bits / 2).toFixed(1)} (queries ≈ 2^${(bits / 2).toFixed(1)})`
 			: '—';
 
-		// Probability of capturing the error support is 2^-bits;
+		// Probability that the information set contains no errors is 2^-bits;
 		// expected trials is 2^bits. Render in human-friendly base-10 order of mag.
 		const log10 = bits * Math.log10(2);
 		const probText = valid ? `1 in 10^${log10.toFixed(1)}` : '—';

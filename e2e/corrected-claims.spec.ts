@@ -25,6 +25,15 @@ test('Prange succeeds on an information set that is free of errors', async ({ pa
   const footnote = page.locator('#section-isd .section-footnote');
   await expect(footnote).toContainText('contains none of the t errors');
   await expect(footnote).not.toContainText('contains all t errors');
+  const panel = page.locator('#section-isd');
+  await panel.locator('#isd-n').fill('500');
+  await panel.locator('#isd-k').fill('400');
+  await panel.locator('#isd-t').fill('1');
+  const probability = panel.locator('.rec-line').filter({ hasText: 'Probability the information set is error-free' });
+  // A single error can occupy 500 positions. Exactly 100 lie outside the chosen set.
+  await expect(probability.locator('.isd-prob')).toHaveText('1 in 10^0.7');
+  await expect(panel.locator('.isd-bits')).toHaveText('2.3');
+  await expect(panel.locator('.isd-cat')).toHaveText('Category not assessed by this trial-count model');
 });
 
 test('OpenSSL ships ML-KEM, ML-DSA and SLH-DSA rather than flagging them', async ({ page }) => {

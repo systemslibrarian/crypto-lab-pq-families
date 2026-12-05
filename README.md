@@ -144,8 +144,8 @@ npm run test:a11y # playwright: e2e/a11y.spec.ts (axe, both themes) + e2e/demo.s
 
 `e2e/demo.spec.ts` asserts the computed outcome of each exhibit *and* its failure path: the tampered
 message is rejected, the leaked-both count equals the differing-bit count, the toy forgery is accepted
-by the real verifier while the uncovered control is refused, each McEliece preset lands in the category
-its binomial ratio implies, and the parallel preset is reported as a rank-one lattice outside the 2D reducer.
+by the real verifier while the uncovered control is refused, each McEliece preset reports its leading
+trial estimate with the security category unassessed, and the parallel preset is reported as a rank-one lattice outside the 2D reducer.
 
 ---
 
