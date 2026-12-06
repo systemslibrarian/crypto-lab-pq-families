@@ -60,6 +60,30 @@ test('the size chart exposes its metric and labels the padded Falcon output', as
   await expect(keys).not.toContainText('padded encoding');
 });
 
+test('lattice keyboard movement distinguishes 45-degree and orthogonal bases', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const panel = page.locator('#section-lattice');
+  await panel.locator('[data-lat-preset="orthogonal"]').click();
+  const endpoint = panel.getByRole('button', { name: 'Basis vector b2 endpoint' });
+  await expect(panel.locator('#lat-verdict')).toHaveText('Orthogonal basis — defect is 1');
+  await endpoint.press('ArrowRight');
+  await expect(panel.locator('.lat-b2-text')).toHaveText('(0.25, 2.00)');
+  await expect(panel.locator('.lat-defect')).toHaveText('1.008');
+
+  await panel.locator('[data-lat-preset="orthogonal"]').click();
+  await endpoint.press('Shift+ArrowRight');
+  await endpoint.press('Shift+ArrowRight');
+  await expect(endpoint).toBeFocused();
+  await expect(panel.locator('.lat-b2-text')).toHaveText('(2.00, 2.00)');
+  await expect(panel.locator('.lat-defect')).toHaveText(Math.SQRT2.toFixed(3));
+  await expect(panel.locator('#lat-verdict')).toHaveText('Nonorthogonal basis — defect at most 1.5');
+  await expect(endpoint).toHaveAccessibleDescription(/arrow keys.*¼ unit.*Shift.*1 unit/);
+
+  const scan = await new AxeBuilder({ page }).include('#section-lattice')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the hash family separates the listed signatures from key establishment', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('#family-tab-hash').press('Enter');

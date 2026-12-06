@@ -248,14 +248,14 @@ test.describe('Lagrange–Gauss reduction trace', () => {
     );
   });
 
-  test('a small nonzero dot product is reported as nearly orthogonal', async ({ page }) => {
+  test('a small nonzero dot product is reported as nonorthogonal', async ({ page }) => {
     await gotoLab(page);
     await page.locator('[data-lat-preset="orthogonal"]').click();
     await expect(page.locator('.lat-defect')).toHaveText('1.000');
     await page.locator('.lat-handle--b2').press('ArrowRight');
     await expect(page.locator('.lat-b2-text')).toHaveText('(0.25, 2.00)');
     await expect(page.locator('.lat-defect')).toHaveText('1.008');
-    await expect(page.locator('#lat-verdict')).toContainText('nearly orthogonal');
+    await expect(page.locator('#lat-verdict')).toContainText('Nonorthogonal basis');
   });
 
   test('zero generators give only the origin and no shortest vector', async ({ page }) => {

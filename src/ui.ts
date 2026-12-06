@@ -1112,6 +1112,7 @@ function renderLatticeViz(): HTMLElement {
       </div>
     </div>
 
+    <p class="section-footnote" id="lat-keyboard-help">Focus either vector endpoint and use the arrow keys to move it by ¼ unit. Hold Shift to move by 1 unit.</p>
     <div class="lat-wrap">
       <svg class="lat-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Interactive 2D lattice visualisation">
         <defs>
@@ -1134,8 +1135,8 @@ function renderLatticeViz(): HTMLElement {
         <line class="lat-short" stroke="var(--accent-3)" stroke-width="3" marker-end="url(#lat-arrow-s)" />
         <line class="lat-b1" stroke="var(--accent)" stroke-width="3" marker-end="url(#lat-arrow-1)" />
         <line class="lat-b2" stroke="var(--accent-2)" stroke-width="3" marker-end="url(#lat-arrow-2)" />
-        <circle class="lat-handle lat-handle--b1" r="9" fill="var(--accent)" tabindex="0" role="button" aria-label="Basis vector b1 endpoint" />
-        <circle class="lat-handle lat-handle--b2" r="9" fill="var(--accent-2)" tabindex="0" role="button" aria-label="Basis vector b2 endpoint" />
+        <circle class="lat-handle lat-handle--b1" r="9" fill="var(--accent)" tabindex="0" role="button" aria-label="Basis vector b1 endpoint" aria-describedby="lat-keyboard-help" />
+        <circle class="lat-handle lat-handle--b2" r="9" fill="var(--accent-2)" tabindex="0" role="button" aria-label="Basis vector b2 endpoint" aria-describedby="lat-keyboard-help" />
       </svg>
 
       <div class="lat-readout">
@@ -1355,7 +1356,7 @@ function renderLatticeViz(): HTMLElement {
 			label = 'Moderate defect — basis vectors are skewed';
 			tone = 'lat-verdict--mid';
 		} else if (latDot(b1, b2) !== 0) {
-			label = 'Good basis — nearly orthogonal';
+			label = 'Nonorthogonal basis — defect at most 1.5';
 			tone = 'lat-verdict--good';
 		} else {
 			label = 'Orthogonal basis — defect is 1';
