@@ -1134,7 +1134,7 @@ export const GLOSSARY: GlossaryEntry[] = [
 	},
 	{
 		term: 'Harvest now, decrypt later',
-		def: 'An adversary records encrypted traffic today and waits for a sufficiently large quantum computer to decrypt it. The reason migration is happening before that hardware exists.',
+		def: 'Someone records ciphertext and public handshake data today. A future quantum computer that can break the key-establishment scheme could make the stored ciphertext readable.',
 	},
 	{
 		term: 'NIST PQC rounds & FIPS 203/204/205',

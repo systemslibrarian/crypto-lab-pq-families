@@ -230,3 +230,17 @@ test('the stack picker and takeaway distinguish status from family security', as
   await expect(remember).toContainText('Two individual candidates were broken in 2022');
   await expect(remember).toContainText('Other multivariate and isogeny designs require their own security evaluation.');
 });
+
+test('harvest-now context identifies the affected key establishment', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const context = page.getByRole('tablist', { name: 'Post-quantum context' });
+  await context.getByRole('tab', { name: 'Harvest now' }).press('Enter');
+  const panel = page.getByRole('tabpanel', { name: 'Harvest now' });
+  await expect(panel).toContainText('quantum-vulnerable key establishment');
+  await expect(panel).toContainText('recorded public handshake');
+  await expect(panel.getByRole('link', { name: 'NIST IR 8547' })).toBeVisible();
+  await expect(panel).not.toContainText('Any data that must stay secret');
+  const scan = await new AxeBuilder({ page }).include('#info-panel')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
