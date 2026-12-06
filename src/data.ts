@@ -1047,7 +1047,7 @@ export const SECURITY_CATEGORIES: SecurityCategoryDescriptor[] = [
 		level: 1,
 		referenceEstimate: '2^143 classical gates or 2^170/MAXDEPTH quantum gates',
 		example: 'Exhaustive key search of AES-128',
-		note: 'Minimum acceptable category — used by Falcon-512, McEliece-348864, HQC-128, SLH-DSA-128f.',
+		note: 'AES-128 key-search benchmark. Representative designs target this level. Deployment profiles may require a higher category.',
 	},
 	{
 		level: 2,
@@ -1059,7 +1059,7 @@ export const SECURITY_CATEGORIES: SecurityCategoryDescriptor[] = [
 		level: 3,
 		referenceEstimate: '2^207 classical gates or 2^233/MAXDEPTH quantum gates',
 		example: 'Exhaustive key search of AES-192',
-		note: 'NIST primaries (ML-KEM-768, ML-DSA-65) target this level — the production sweet spot.',
+		note: 'ML-KEM-768 and ML-DSA-65 target this category. Select parameters according to the applicable protocol and policy.',
 	},
 	{
 		level: 4,

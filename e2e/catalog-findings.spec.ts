@@ -35,6 +35,31 @@ test('UOV medians, NIST category 4, and HQC selection status match their sources
   await expect(hqc).toContainText('chooses HQC');
 });
 
+test('the size chart exposes its metric and labels the padded Falcon output', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const tabs = page.getByRole('tablist', { name: 'Size metric' });
+  const key = tabs.getByRole('tab', { name: 'Public key', exact: true });
+  await key.focus();
+  await page.keyboard.press('End');
+  const output = tabs.getByRole('tab', { name: 'Ciphertext / Signature' });
+  await expect(output).toBeFocused();
+  await expect(output).toHaveAttribute('aria-controls', 'size-chart-panel');
+  const chart = page.getByRole('tabpanel', { name: 'Ciphertext / Signature' });
+  const falcon = chart.locator('.size-row').filter({ hasText: 'Falcon-512' });
+  await expect(falcon).toContainText('666 B');
+  await expect(falcon).toContainText('padded encoding');
+  await expect(chart.locator('.size-row').filter({ hasText: 'ML-KEM-768' })).not.toContainText('padded encoding');
+  await expect(chart.locator('xpath=ancestor::section[1]')).toHaveCSS('opacity', '1');
+  const audit = await new AxeBuilder({ page }).include('#size-chart-panel').include('.metric-toggle')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+  await output.press('Home');
+  await expect(key).toBeFocused();
+  const keys = page.getByRole('tabpanel', { name: 'Public key', exact: true });
+  await expect(keys.locator('.size-row').filter({ hasText: 'Falcon-512' })).toContainText('897 B');
+  await expect(keys).not.toContainText('padded encoding');
+});
+
 test('the hash family separates the listed signatures from key establishment', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('#family-tab-hash').press('Enter');

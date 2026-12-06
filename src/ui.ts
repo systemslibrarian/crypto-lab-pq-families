@@ -300,7 +300,7 @@ function renderExplorer(): HTMLElement {
           <div class="math-summary-grid math-summary-grid--three">
             <div><p class="hero-metric-label">Public key</p><p class="mono-inline">${formatBytes(s.pubKey)}</p></div>
             <div><p class="hero-metric-label">Secret key</p><p class="mono-inline">${formatBytes(s.secretKey)}</p></div>
-            <div><p class="hero-metric-label">${s.outputLabel}</p><p class="mono-inline">${s.outputNote ? `≈${formatBytes(s.output)}` : formatBytes(s.output)}</p>${s.outputNote ? `<p class="panel-bench">${s.outputNote}</p>` : ''}</div>
+            <div><p class="hero-metric-label">${s.outputLabel}</p><p class="mono-inline">${formatBytes(s.output)}</p>${s.outputNote ? `<p class="panel-bench">${s.outputNote}</p>` : ''}</div>
           </div>
           ${s.performance ? `<p class="panel-copy panel-perf"><strong>Performance:</strong> ${s.performance}</p>` : ''}
           ${s.cyclesNote ? `<p class="panel-bench"><span class="panel-bench-label">Cycles:</span> ${s.cyclesNote}</p>` : ''}
@@ -523,14 +523,14 @@ function renderSizeChart(): HTMLElement {
         <p class="section-footnote">
           Bars use a <strong>log\u2082 scale</strong> \u2014 a linear axis would crush every scheme
           except Classic McEliece into a sliver. Switch the metric to see how each
-          family stacks up on different axes. For reference, an RSA-3072 or ECC P-256
-          public key is only ~32\u2013384 bytes.
+          family stacks up on different axes. An uncompressed P-256 point is 65 bytes.
+          An RSA-3072 modulus alone is 384 bytes. Whole public-key encodings can include other fields.
         </p>
         <p class="trust-badge">\u24d8 Representative parameter sets \u2014 not deployment values. Confirm against the relevant FIPS / specification before production use.</p>
       </div>
       <div class="metric-toggle" role="tablist" aria-label="Size metric"></div>
     </div>
-    <div class="size-chart"></div>
+    <div class="size-chart" id="size-chart-panel" role="tabpanel" tabindex="0"></div>
   `;
 
 	const toggleHost = section.querySelector('.metric-toggle') as HTMLElement;
@@ -552,11 +552,12 @@ function renderSizeChart(): HTMLElement {
 				const sublabel =
 					metric === 'output' ? `${r.family} \u00b7 ${r.outputLabel}` : `${r.family} \u00b7 ${r.kind}`;
 				const isPinned = pins.has(r.name);
+				const encoding = metric === 'output' && r.outputNote ? ' · padded encoding' : '';
 				return `
       <div class="size-row ${isPinned ? 'size-row--pinned' : ''}">
         <div class="size-label">
           <span class="size-name">${isPinned ? '<span aria-hidden="true" class="size-pin">\ud83d\udccd</span>' : ''}${r.name}</span>
-          <span class="size-fam">${sublabel}</span>
+          <span class="size-fam">${sublabel}${encoding}</span>
         </div>
         <div class="size-track">
           <div class="size-fill size-fill--${r.fid}" style="width:0%" data-target="${pct.toFixed(2)}"></div>
@@ -584,6 +585,7 @@ function renderSizeChart(): HTMLElement {
 		btn.type = 'button';
 		btn.id = `metric-tab-${m}`;
 		btn.setAttribute('role', 'tab');
+		btn.setAttribute('aria-controls', chartHost.id);
 		btn.dataset.metric = m;
 		toggleHost.appendChild(btn);
 		return btn;
@@ -591,6 +593,7 @@ function renderSizeChart(): HTMLElement {
 
 	wireTablist(toggleButtons, (btn) => {
 		currentMetric = btn.dataset.metric as SizeMetric;
+		chartHost.setAttribute('aria-labelledby', btn.id);
 		paint(currentMetric);
 	});
 
