@@ -35,6 +35,17 @@ test('UOV medians, NIST category 4, and HQC selection status match their sources
   await expect(hqc).toContainText('chooses HQC');
 });
 
+test('the hash family separates the listed signatures from key establishment', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('#family-tab-hash').press('Enter');
+  const panel = page.locator('#family-detail');
+  await expect(panel).toContainText('The hash-based schemes shown here (SLH-DSA, LMS and XMSS) are digital signatures.');
+  await expect(panel).toContainText('need a separate key-establishment mechanism');
+  const scan = await new AxeBuilder({ page }).include('#family-detail')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('nested family tabs expose relationships and support roving arrow navigation', async ({ page }) => {
   const overview = page.locator('.subview-tab[data-view="overview"]');
   await overview.focus();

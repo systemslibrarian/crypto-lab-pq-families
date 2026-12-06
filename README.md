@@ -79,7 +79,7 @@ Select any of the five families to see its hard problem, strengths and weaknesse
 - **Confusing implementation leakage with a broken lattice assumption** — [Zhou et al. (ePrint 2026/2124, September 22, 2026)](https://eprint.iacr.org/2026/2124) report Falcon power-trace key recovery on PQClean/ARM Cortex-M4; [Jahandideh (ePrint 2026/2137, September 22, 2026)](https://eprint.iacr.org/2026/2137) studies one-trace ML-KEM key-generation leakage on optimized Cortex-M4. These target-specific results do not change FIPS 203's final status or show a generic mathematical break.
 - **Treating "post-quantum" as permanent** — Rainbow (multivariate) and SIKE (isogeny) were both broken in 2022; selecting a family on reputation alone is risky, which is why NIST standardised a diverse portfolio.
 - **Assuming age rules out structural cryptanalysis** — Classic McEliece has no demonstrated practical production break, but [Weis (ePrint 2026/1984; version 0.5; revised October 6, 2026)](https://eprint.iacr.org/2026/1984) estimates key recovery below generic ISD costs for its candidate sets under explicit heuristics. Its public keys also measure hundreds of kilobytes, which can be prohibitive for constrained protocols.
-- **Confusing what a family provides** — hash-based schemes do signatures only and cannot perform key exchange; picking a family without checking KEM-vs-signature support is a common early mistake.
+- **Confusing what the listed schemes provide** — SLH-DSA, LMS and XMSS are signature schemes. A protocol that uses one to authenticate an exchange still needs a separate key-establishment mechanism.
 - **Reusing state in stateful hash-based signatures** — LMS and XMSS fail catastrophically if signing state is ever reused, a failure mode absent from the stateless SLH-DSA.
 - **Skipping hybrids during migration** — deploying a young PQC scheme alone, rather than combining it with a classical algorithm, removes the safety net if the PQC scheme is later weakened.
 
@@ -87,7 +87,7 @@ Select any of the five families to see its hard problem, strengths and weaknesse
 
 - **NIST FIPS 203 / 204 / 205** — the finalised standards for ML-KEM (Kyber), ML-DSA (Dilithium), and SLH-DSA (SPHINCS+), drawn from the lattice and hash-based families compared here.
 - **HQC selection (2025)** — NIST's choice of a code-based KEM as an algorithmically diverse backup to lattice-based ML-KEM.
-- **Hybrid TLS key exchange** — widespread deployments pairing X25519 with ML-KEM-768 so a connection stays secure as long as either component holds.
+- **Hybrid TLS key exchange** — X25519MLKEM768 combines X25519 and ML-KEM-768. The goal is to protect the negotiated session secret while at least one component remains secure, under the combiner and TLS transcript assumptions. TLS authentication and implementation security still matter. See [RFC 9954 §6](https://www.rfc-editor.org/rfc/rfc9954.html#section-6) and [RFC 10024 §6](https://www.rfc-editor.org/rfc/rfc10024.html#section-6).
 - **liboqs / Open Quantum Safe** — the reference open-source library implementing schemes across these families for experimentation and integration.
 - **Harvest-now-decrypt-later mitigation** — organisations migrating long-lived secrets to PQC today, before large-scale quantum computers exist, because recorded ciphertext can be decrypted retroactively.
 

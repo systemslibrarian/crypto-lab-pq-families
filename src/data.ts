@@ -413,14 +413,14 @@ export const FAMILIES: Family[] = [
 		maturity: 'standardized',
 		confidence: 90,
 		summary:
-			'Signatures only \u2014 no encryption. The mathematical security assumptions are hash-based, without an algebraic hardness assumption. Implementations must also protect secret values against leakage. SLH-DSA (SPHINCS+) is stateless and standardised; LMS/XMSS are stateful and faster but require careful state management.',
+			'The hash-based schemes shown here (SLH-DSA, LMS and XMSS) are digital signatures. Their security arguments rely on hash-function properties. Implementations must protect secret values against leakage. SLH-DSA is stateless. LMS and XMSS require careful tracking of which signing state has been used.',
 		strengths: [
 			'Conservative mathematical assumptions based on hash-function properties',
 			'Extremely well-understood and quantum-resistant security basis',
 			'Stateless variant (SLH-DSA) avoids catastrophic state-reuse risk',
 		],
 		weaknesses: [
-			'Signatures only; cannot do key exchange or encryption',
+			'These signature schemes need a separate key-establishment mechanism in protocols that encrypt traffic',
 			'Large signatures (8\u201350 KB) and slow signing for SLH-DSA',
 			'Stateful schemes (LMS/XMSS) fail catastrophically if state is reused',
 			'Hash-based proofs do not establish resistance to implementation leakage, including power analysis',
