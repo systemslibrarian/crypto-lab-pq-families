@@ -946,7 +946,7 @@ export const TIMELINE: TimelineEvent[] = [
 		year: 1994,
 		title: 'Shor’s algorithm',
 		kind: 'milestone',
-		body: 'Peter Shor publishes a polynomial-time quantum algorithm for integer factoring and discrete logs. RSA, Diffie–Hellman, and ECC are all broken in principle the moment a large enough quantum computer exists.',
+		body: 'Peter Shor publishes a polynomial-time quantum algorithm for integer factoring and discrete logs. These algorithms threaten RSA and schemes based on finite-field or elliptic-curve discrete logarithms, given a sufficiently capable fault-tolerant quantum computer.',
 	},
 	{
 		year: 1996,
@@ -1122,7 +1122,7 @@ export const GLOSSARY: GlossaryEntry[] = [
 	},
 	{
 		term: 'Shor’s algorithm',
-		def: 'Peter Shor (1994): polynomial-time quantum algorithms for integer factoring and discrete logarithms. Breaks RSA, Diffie–Hellman, and ECC once large fault-tolerant quantum hardware exists.',
+		def: 'Peter Shor (1994): polynomial-time quantum algorithms for integer factoring and discrete logarithms. With sufficient fault-tolerant quantum hardware, these algorithms threaten RSA and schemes based on finite-field or elliptic-curve discrete logarithms.',
 	},
 	{
 		term: 'Grover’s algorithm',

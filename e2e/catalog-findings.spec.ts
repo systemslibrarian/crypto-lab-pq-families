@@ -250,3 +250,18 @@ test('harvest-now context identifies the affected key establishment', async ({ p
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('Shor context identifies the affected assumptions', async ({ page }) => {
+  await expect(page.locator('.cl-hero-why-text')).toContainText('such as ECDH and ECDSA');
+  await expect(page.locator('.tl-event').filter({ hasText: 'Shor’s algorithm' }))
+    .toContainText('finite-field or elliptic-curve discrete logarithms');
+  const context = page.getByRole('tablist', { name: 'Post-quantum context' });
+  await context.getByRole('tab', { name: 'Harvest now' }).press('Enter');
+  await context.getByRole('tab', { name: 'Shor' }).press('Enter');
+  const panel = page.getByRole('tabpanel', { name: 'Shor' });
+  await expect(panel).toContainText('factoring threatens RSA');
+  await expect(panel).toContainText('Isogeny-based schemes also use elliptic curves. They rely on different problems');
+  await expect(panel.getByRole('link', { name: 'NIST IR 8547' })).toBeVisible();
+  await expect(page.locator('.glossary-item').filter({ hasText: 'Shor’s algorithm' }))
+    .toContainText('finite-field or elliptic-curve discrete logarithms');
+});
