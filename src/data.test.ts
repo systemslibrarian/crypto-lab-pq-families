@@ -313,8 +313,10 @@ describe('figures agree with the prose beside them', () => {
 	// The Kyber team's own table (pq-crystals.org/kyber): Kyber-768 AVX2 on an
 	// Intel Core-i7 4770K (Haswell) is 52,732 / 67,624 / 53,156 cycles. The
 	// previous 14k / 17k / 21k had no source and named the wrong platform.
-	it('ML-KEM-768 cycle counts name the Kyber team AVX2 table and its platform', () => {
+	it('labels the predecessor Kyber benchmark and its AVX2 platform', () => {
 		const s = findScheme('ML-KEM-768 (Kyber)');
+		expect(s.performance).toMatch(/Historical Kyber-768 benchmark/);
+		expect(s.cyclesNote).toMatch(/^Kyber-768 AVX2/);
 		expect(s.cyclesNote).toMatch(/53k/);
 		expect(s.cyclesNote).toMatch(/68k/);
 		expect(s.cyclesNote).toMatch(/Haswell/);
@@ -327,7 +329,7 @@ describe('figures agree with the prose beside them', () => {
 		expect(note).toMatch(/117,422/);
 		expect(note).toMatch(/74,252/);
 		expect(note).toMatch(/Skylake Xeon E3-1275 v5/);
-		expect(note).toMatch(/100 key generations and 1,000 signing\/verification operations/);
+		expect(note).toMatch(/100 key generations, 1,000 signing runs and 1,000 verification runs/);
 	});
 
 	it('HQC timeline records selection for standardization, not an issued standard', () => {

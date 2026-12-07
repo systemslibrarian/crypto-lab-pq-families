@@ -15,6 +15,12 @@ test('UOV medians, NIST category 4, and HQC selection status match their sources
   await expect(uov).toContainText('117,422');
   await expect(uov).toContainText('74,252');
   await expect(uov).toContainText('Skylake Xeon E3-1275 v5');
+  await expect(uov).toContainText('100 key generations, 1,000 signing runs and 1,000 verification runs');
+  await page.locator('#family-tab-lattice').click();
+  const mlkem = page.locator('[data-scheme="ML-KEM-768 (Kyber)"]');
+  await expect(mlkem).toContainText('Historical Kyber-768 benchmark');
+  await expect(mlkem).toContainText('Kyber-768 AVX2');
+  await expect(mlkem).toContainText('FIPS 203 performance depends on the ML-KEM implementation and hardware');
 
   await page.locator('#info-tab-nist-categories').click();
   const category4 = page.getByRole('row').filter({ has: page.getByRole('cell', { name: '4', exact: true }) });
