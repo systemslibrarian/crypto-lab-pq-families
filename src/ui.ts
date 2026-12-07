@@ -1791,13 +1791,14 @@ function renderLamportDemo(): HTMLElement {
       <button type="button" id="lamport-verify" class="lamport-btn" disabled>Verify</button>
       <button type="button" id="lamport-tamper" class="lamport-btn lamport-btn--warn" disabled>Tamper &amp; verify</button>
     </div>
+    <p class="lamport-sub-copy" id="lamport-key-state" role="status">Generate a keypair to sign a message.</p>
 
     <div class="lamport-stats">
       <div class="rec-line"><span class="rec-line-label">Private key</span><span class="rec-line-value mono-inline" id="lamport-priv">— · click "Generate" to start</span></div>
       <div class="rec-line"><span class="rec-line-label">Public key</span><span class="rec-line-value mono-inline" id="lamport-pub">—</span></div>
       <div class="rec-line"><span class="rec-line-label">Message digest</span><span class="rec-line-value mono-inline" id="lamport-digest">—</span></div>
       <div class="rec-line"><span class="rec-line-label">Signature</span><span class="rec-line-value mono-inline" id="lamport-sig">—</span></div>
-      <div class="rec-line"><span class="rec-line-label">Verify</span><span class="rec-line-value" id="lamport-result">—</span></div>
+      <div class="rec-line"><span class="rec-line-label">Verify</span><span class="rec-line-value" id="lamport-result" role="status">—</span></div>
     </div>
 
     <p class="section-kicker" style="margin-top:18px">Per-bit reveal pattern (256 bits of SHA-256 digest)</p>
@@ -1865,10 +1866,11 @@ function renderLamportDemo(): HTMLElement {
     </div>
 
     <p class="lamport-warn">
-      <strong>One-time only.</strong> Stateful XMSS / LMS schedule a fresh leaf per signature;
-      stateless SLH-DSA (SPHINCS+) samples a FORS few-time tree per message inside a WOTS+
-      hypertree. Every one of those designs exists to make the two-signature leak you just watched
-      impossible to trigger by accident.
+      <strong>One-time only.</strong> Stateful <a href="https://www.rfc-editor.org/rfc/rfc8391.html">XMSS</a>
+      and <a href="https://www.rfc-editor.org/rfc/rfc8554.html#section-9.2">LMS</a> advance a leaf index.
+      The signer must persist the updated index before returning a signature. A stale backup can reuse an index.
+      Stateless <a href="https://doi.org/10.6028/NIST.FIPS.205">SLH-DSA</a> uses hash-derived addresses
+      and a few-time FORS construction. Its security analysis accounts for repeated selections.
     </p>
   `;
 
@@ -1895,6 +1897,8 @@ function renderLamportDemo(): HTMLElement {
 	const msgIn = section.querySelector('#lamport-msg') as HTMLInputElement;
 	const msg2In = section.querySelector('#lamport-msg2') as HTMLInputElement;
 	const gridSummary = section.querySelector('#lamport-grid-summary') as HTMLElement;
+	const keyState = section.querySelector('#lamport-key-state') as HTMLElement;
+	const verifyResult = section.querySelector('#lamport-result') as HTMLElement;
 
 	function paintDigestGrid(digest: Uint8Array | null, sigPresent: boolean, animate = false): void {
 		const cells = grid.querySelectorAll<HTMLElement>('.lc');
@@ -1937,6 +1941,10 @@ function renderLamportDemo(): HTMLElement {
 
 	async function doGen(): Promise<void> {
 		genBtn.disabled = true;
+		signBtn.disabled = true;
+		verifyBtn.disabled = true;
+		tamperBtn.disabled = true;
+		sign2Btn.disabled = true;
 		genBtn.textContent = 'Generating…';
 		const t0 = performance.now();
 		kp = await lamportKeygen();
@@ -1956,6 +1964,7 @@ function renderLamportDemo(): HTMLElement {
 		(section.querySelector('#lamport-result') as HTMLElement).textContent = '—';
 		(section.querySelector('#lamport-result') as HTMLElement).className = 'rec-line-value';
 		paintDigestGrid(null, false);
+		keyState.textContent = 'Fresh key ready for one ordinary signature.';
 		signBtn.disabled = false;
 		verifyBtn.disabled = true;
 		tamperBtn.disabled = true;
@@ -1964,17 +1973,22 @@ function renderLamportDemo(): HTMLElement {
 	}
 
 	async function doSign(): Promise<void> {
-		if (!kp) return;
+		if (!kp || lastSig || genBtn.disabled) return;
 		signBtn.disabled = true;
+		genBtn.disabled = true;
 		const msg = msgIn.value;
 		const t0 = performance.now();
-		const { sig, digest } = await lamportSign(kp, msg);
+		const signed = await lamportSign(kp, msg).catch(() => null);
+		genBtn.disabled = false;
+		if (!signed) {
+			keyState.textContent = 'Signing failed. Generate a fresh keypair before trying again.';
+			return;
+		}
+		const { sig, digest } = signed;
 		const dt = performance.now() - t0;
 		lastSig = sig;
 		lastSigMsg = msg;
-		// Signing again from scratch restarts the attacker's view: this is the
-		// first signature under the current key as far as the leak panel is
-		// concerned, so any prior second-signature leak must be discarded.
+		// Only a freshly generated key can enter the ordinary signing path.
 		leak = absorbSignature(emptyLeak(256), digest, sig);
 		digest1 = digest;
 		resetLeakReadouts();
@@ -1988,32 +2002,41 @@ function renderLamportDemo(): HTMLElement {
 		paintDigestGrid(digest, true, true);
 		verifyBtn.disabled = false;
 		tamperBtn.disabled = false;
-		signBtn.disabled = false;
+		keyState.textContent = 'This classroom key has signed once. Generate a fresh keypair to sign another message.';
 	}
 
 	async function doVerify(msgOverride?: string): Promise<void> {
-		if (!kp || !lastSig) return;
+		if (!kp || !lastSig || genBtn.disabled) return;
 		verifyBtn.disabled = true;
 		tamperBtn.disabled = true;
+		genBtn.disabled = true;
 		// Verify against what the user is *looking at* — the text box. Falling
 		// back to lastSigMsg would mask manual edits and report ✓ for a message
 		// the user has since changed, which defeats the point of the demo. The
 		// Tamper button still drives doVerify(tampered) explicitly.
 		const msg = msgOverride ?? msgIn.value;
 		const t0 = performance.now();
-		const { ok, digest } = await lamportVerify(kp.pub, msg, lastSig);
+		verifyResult.textContent = 'Checking the displayed message…';
+		verifyResult.className = 'rec-line-value';
+		const verification = await lamportVerify(kp.pub, msg, lastSig).catch(() => null);
+		genBtn.disabled = false;
+		verifyBtn.disabled = false;
+		tamperBtn.disabled = false;
+		if (msg !== msgIn.value) return;
+		if (!verification) {
+			verifyResult.textContent = 'Verification could not finish. Try Verify again.';
+			return;
+		}
+		const { ok, digest } = verification;
 		const dt = performance.now() - t0;
-		const result = section.querySelector('#lamport-result') as HTMLElement;
 		const edited = lastSigMsg !== null && msg !== lastSigMsg;
-		result.textContent = ok
+		verifyResult.textContent = ok
 			? `✓ valid · 256 SHA-256 comparisons in ${dt.toFixed(0)} ms`
 			: edited
 				? `✗ INVALID · message edited since signing (digest 0x${shortHex(digest)} ≠ signing digest)`
 				: `✗ INVALID · digest 0x${shortHex(digest)} ≠ signing digest`;
-		result.className = `rec-line-value ${ok ? 'lamport-ok' : 'lamport-bad'}`;
+		verifyResult.className = `rec-line-value ${ok ? 'lamport-ok' : 'lamport-bad'}`;
 		paintDigestGrid(digest, true);
-		verifyBtn.disabled = false;
-		tamperBtn.disabled = false;
 	}
 
 	async function doTamper(): Promise<void> {
@@ -2066,13 +2089,9 @@ function renderLamportDemo(): HTMLElement {
 	tamperBtn.addEventListener('click', () => void doTamper());
 	sign2Btn.addEventListener('click', () => void doSignSecond());
 	msgIn.addEventListener('input', () => {
-		// Editing the message after signing means the stored signature no longer matches.
-		// Clear verify status to avoid stale claims; user can re-sign for the new message.
-		const result = section.querySelector('#lamport-result') as HTMLElement;
-		if (result.textContent && result.textContent !== '—') {
-			result.textContent = '— (message edited; sign again)';
-			result.className = 'rec-line-value';
-		}
+		if (!lastSig) return;
+		verifyResult.textContent = 'Message edited. Verify it against the existing signature, or generate a fresh keypair.';
+		verifyResult.className = 'rec-line-value';
 	});
 
 	// ---- toy-width forgery lab -------------------------------------------

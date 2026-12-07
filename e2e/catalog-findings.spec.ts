@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { createHash } from 'node:crypto';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('.');
@@ -98,6 +99,58 @@ test('the hash family separates the listed signatures from key establishment', a
   await expect(panel).toContainText('need a separate key-establishment mechanism');
   const scan = await new AxeBuilder({ page }).include('#family-detail')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
+test('ordinary Lamport signing consumes the classroom key', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.#section-lamport');
+  const panel = page.locator('#section-lamport');
+  const generate = panel.getByRole('button', { name: 'Generate keypair' });
+  const sign = panel.getByRole('button', { name: 'Sign', exact: true });
+  const verify = panel.getByRole('button', { name: 'Verify', exact: true });
+  const input = panel.getByRole('textbox', { name: 'Message', exact: true });
+  const verdict = panel.locator('#lamport-result');
+  const message = 'Reading room notice é';
+  const expected = createHash('sha256').update(message, 'utf8').digest('hex').slice(0, 32);
+
+  await expect(sign).toBeDisabled();
+  await generate.click();
+  await input.fill(message);
+  await sign.click();
+  await expect(panel.locator('#lamport-digest')).toContainText(expected);
+  await expect(sign).toBeDisabled();
+  await expect(panel.locator('#lamport-key-state')).toContainText('Generate a fresh keypair');
+  await verify.click();
+  await expect(verdict).toContainText('✓ valid');
+
+  await page.evaluate(() => {
+    const original = crypto.subtle.digest.bind(crypto.subtle);
+    const ready = new Promise<void>(resolve => window.addEventListener('finish-classroom-verification', () => resolve(), { once: true }));
+    crypto.subtle.digest = async (algorithm, data) => {
+      await ready;
+      return original(algorithm, data);
+    };
+  });
+  await verify.click();
+  await expect(verdict).toContainText('Checking the displayed message');
+  await input.fill(`${message}!`);
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-classroom-verification')));
+  await expect(verify).toBeEnabled();
+  await expect(verdict).toContainText('Message edited');
+  await expect(verdict).not.toHaveClass(/lamport-ok/);
+  await expect(sign).toBeDisabled();
+  await verify.click();
+  await expect(verdict).toContainText('INVALID');
+  await generate.click();
+  await expect(sign).toBeEnabled();
+  await expect(verify).toBeDisabled();
+  await expect(verdict).toHaveText('—');
+
+  await expect(panel.locator('.lamport-warn')).toContainText('A stale backup can reuse an index');
+  await expect(panel.locator('.lamport-warn')).toContainText('accounts for repeated selections');
+  const scan = await new AxeBuilder({ page }).include('#section-lamport')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
 
