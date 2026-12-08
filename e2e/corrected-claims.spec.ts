@@ -11,7 +11,8 @@ test('the lattice caption distinguishes module coefficients from the ring degree
   await page.goto('.');
   // FIPS 203 Table 2: ring degree n = 256, module dimension k in {2, 3, 4}, so
   // FIPS 203 counts k polynomials with 256 scalar coefficients apiece.
-  const footnote = page.locator('#section-lattice .section-footnote');
+  // Scoped to the heading row: 37128e1 added a second footnote (keyboard help) to the section.
+  const footnote = page.locator('#section-lattice .section-heading-row .section-footnote');
   await expect(footnote).toContainText('k polynomials with 256 scalar coefficients each');
   await expect(footnote).toContainText('512, 768 or 1,024 coefficients');
   await expect(footnote).toContainText('Module Learning with Errors');

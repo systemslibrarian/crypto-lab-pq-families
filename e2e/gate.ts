@@ -357,8 +357,10 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('#lat-steps li')).toHaveCount(0);
   await expect(page.locator('#lat-verdict')).not.toBeEmpty();
 
-  await expect(page.locator('#isd-n')).toHaveValue('3476');
-  await expect(page.locator('#isd-k')).toHaveValue('2728');
+  // Since 1a01498 the sliders use step 1, so they hold Classic McEliece
+  // 348864's exact n = 3488 and k = 2720 instead of the old step-32 snaps.
+  await expect(page.locator('#isd-n')).toHaveValue('3488');
+  await expect(page.locator('#isd-k')).toHaveValue('2720');
   await expect(page.locator('#isd-t')).toHaveValue('64');
 
   // `[hidden]` has specificity (0,1,0) — identical to a class — so any later
@@ -980,8 +982,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   ] as const) {
     const slider = page.locator(id);
     // `fill` rejects a value off the step grid, and these ranges are not on it:
-    // `#isd-n` is min=500 step=32 max=8192, so 8192 is unreachable and the
-    // largest value a reader can actually select is 8180. Compute the extreme
+    // With a coarse step (e.g. `#isd-n` was min=500 step=32 max=8192) the nominal
+    // max can be unreachable (8180 was the largest selectable value). Compute the extreme
     // the CONTROL can reach rather than the attribute's nominal bound.
     const reachable = await slider.evaluate((el, which) => {
       const i = el as HTMLInputElement;
