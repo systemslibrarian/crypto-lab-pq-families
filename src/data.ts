@@ -165,6 +165,12 @@ export const FAMILIES: Family[] = [
 			},
 			{
 				year: 2026,
+				name: 'Falcon Punch: faulted FN-DSA signature verification',
+				venue: 'ePrint 2026/3095 (November 28; preprint, demonstrated under a physical fault model)',
+				summary: 'Billaud, Viandon and Cler report an electromagnetic fault-injection attack on FN-DSA signature verification: on an STM32F446 running the FN-DSA implementation from pqm4, faulting one overflow-guard branch got invalid signatures accepted. They report the same vulnerable pattern in other FN-DSA implementations and propose a countermeasure. This is a fault on verification, distinct from the signing-side Falcon leakage above, and requires physical access to the device; it is not a mathematical break of FN-DSA, and this browser lab does not reproduce it.',
+			},
+			{
+				year: 2026,
 				name: 'Refined MSIS security estimates (revision 16 October 2026)',
 				venue: 'ePrint 2026/607; revision of TCHES 2026 research',
 				summary: 'Zhang, Zhou and Qu refine lattice-reduction cost estimates for Dilithium, reporting 3.65–6.09 bits below their conservative Core-SVP baseline. This is model-dependent extrapolation supported by lattice experiments, not demonstrated production-key recovery. It does not revise FIPS 204 categories, and the difference must not be subtracted from unrelated historical estimates.',
@@ -206,6 +212,13 @@ export const FAMILIES: Family[] = [
 				title: 'Keyber: Recovering the Signal by Amplifying the Noise in ML-KEM (November 4; preprint)',
 				venue: 'Cryptology ePrint Archive 2026/2766',
 				url: 'https://eprint.iacr.org/2026/2766',
+			},
+			{
+				authors: 'Billaud, Viandon, Cler',
+				year: 2026,
+				title: 'Falcon Punch: A Practical Electromagnetic Fault Attack on Falcon Signature Verification (November 28; preprint)',
+				venue: 'Cryptology ePrint Archive 2026/3095',
+				url: 'https://eprint.iacr.org/2026/3095',
 			},
 			{
 				authors: 'Zhang, Zhou, Qu',
