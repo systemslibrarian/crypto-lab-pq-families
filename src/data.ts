@@ -82,7 +82,7 @@ export const FAMILIES: Family[] = [
 		maturity: 'standardized',
 		confidence: 95,
 		summary:
-			'The clear winner of NIST standardisation. Lattice problems resist both classical and quantum attack, while supporting fast operations and moderate key sizes. Both of NIST\u2019s primary picks \u2014 ML-KEM (Kyber) and ML-DSA (Dilithium) \u2014 are lattice schemes.',
+			'The standardized schemes use lattice problems believed hard at their selected parameters, including against quantum attackers. These schemes offer fast operations and moderate key sizes. Both of NIST\u2019s primary picks \u2014 ML-KEM (Kyber) and ML-DSA (Dilithium) \u2014 are lattice schemes.',
 		strengths: [
 			'Balanced key, ciphertext, and signature sizes',
 			'Very fast key generation, encapsulation, and signing',
@@ -574,14 +574,14 @@ export const FAMILIES: Family[] = [
 		maturity: 'research',
 		confidence: 25,
 		summary:
-			'A historically important signature family. Its NIST finalist Rainbow was broken in 2022 by Beullens on a laptop over a weekend; this does not break all multivariate signatures. UOV and other multivariate proposals advanced to Round 3 of NIST\u2019s additional-signatures process on 14 May 2026 (NIST IR 8610) and remain research candidates there, not final standards.',
+			'A historically important signature family. Rainbow was a NIST finalist. In 2022, Beullens reported key recovery in an average of 53 hours on a laptop for the second-round SL I parameters. Other multivariate signatures require separate analysis. UOV and other multivariate proposals advanced to Round 3 of NIST\u2019s additional-signatures process on 14 May 2026 (NIST IR 8610) and remain research candidates there, not final standards.',
 		strengths: [
 			'Very short signatures and fast verification',
 			'Conceptually simple finite-field arithmetic',
 			'Historically influential \u2014 drove much PQC research',
 		],
 		weaknesses: [
-			'Rainbow was broken in 2022 (key recovery in a weekend on a laptop)',
+			'Rainbow second-round SL I: 53 hours for key recovery on a laptop in 2022',
 			'Trapdoor constructions repeatedly fall to structural attacks',
 			'Large public keys relative to the short signatures',
 		],
@@ -989,7 +989,7 @@ export const TIMELINE: TimelineEvent[] = [
 		year: 2022,
 		title: 'Rainbow broken on a laptop',
 		kind: 'broken',
-		body: 'Ward Beullens recovers the secret key of Rainbow Ia in a weekend on a single laptop. The leading multivariate signature is out.',
+		body: 'Ward Beullens reports key recovery in an average of 53 hours on a laptop for the second-round Rainbow SL I parameters. Third-round costs were projected separately. NIST did not select Rainbow.',
 	},
 	{
 		year: 2024,

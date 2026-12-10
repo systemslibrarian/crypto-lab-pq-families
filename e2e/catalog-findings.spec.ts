@@ -42,6 +42,17 @@ test('UOV medians, NIST category 4, and HQC selection status match their sources
   await expect(hqc).toContainText('chooses HQC');
 });
 
+test('family summaries, timeline, and recommendations scope their claims', async ({ page }) => {
+  await expect(page.locator('#family-detail')).toContainText('believed hard at their selected parameters');
+  await page.locator('#family-tab-multivariate').click();
+  await expect(page.locator('#family-detail')).toContainText('an average of 53 hours on a laptop for the second-round SL I parameters');
+  const rainbow = page.locator('.tl-event').filter({ hasText: 'Rainbow broken on a laptop' });
+  await expect(rainbow).toContainText('second-round Rainbow SL I parameters');
+  await expect(rainbow).toContainText('Third-round costs were projected separately');
+  await expect(page.locator('.panel-copy').filter({ hasText: "ML-KEM and ML-DSA are NIST's primary" }))
+    .toContainText('The size chart also includes research candidates, some with smaller signatures.');
+});
+
 test('the size chart exposes its metric and labels the padded Falcon output', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const tabs = page.getByRole('tablist', { name: 'Size metric' });

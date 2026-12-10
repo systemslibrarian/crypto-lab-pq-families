@@ -2932,7 +2932,7 @@ function renderRemember(): HTMLElement {
         <span class="remember-num">1</span>
         <div class="remember-body">
           <p class="remember-title">Lattices are the default production answer today.</p>
-          <p class="panel-copy">ML-KEM and ML-DSA are NIST's primary KEM and signature (FIPS 203 / 204). Falcon offers the most compact signatures, though its standard (FIPS 206 / FN-DSA) is still in development. Together they cover almost every protocol.</p>
+          <p class="panel-copy">ML-KEM and ML-DSA are NIST's primary KEM and signature (FIPS 203 / 204). Falcon-512 offers a compact 666-byte padded signature. Its standard (FIPS 206 / FN-DSA) is still in development. The size chart also includes research candidates, some with smaller signatures.</p>
         </div>
       </li>
       <li class="remember-item">
