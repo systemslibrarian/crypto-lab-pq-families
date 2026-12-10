@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { createHash } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -74,6 +75,43 @@ test.describe('Lamport one-time signature', () => {
       '256 positions have exactly one private half revealed',
     );
     await expect(page.locator('#lamport-grid-summary')).toContainText('no position leaks both');
+  });
+
+  test('ordinary Lamport verification leaves the signed disclosure grid intact', async ({ page }) => {
+    await gotoLab(page);
+    const signed = 'Library notice';
+    const edited = 'Library hours';
+    const grid = page.locator('#lamport-grid');
+    const sign = page.locator('#lamport-sign');
+    const verify = page.locator('#lamport-verify');
+    const result = page.locator('#lamport-result');
+    const message = page.getByRole('textbox', { name: 'Message', exact: true });
+    const bits = Array.from(createHash('sha256').update(signed).digest(), byte =>
+      byte.toString(2).padStart(8, '0')).join('');
+    const cellTitles = () => grid.locator('.lc').evaluateAll(cells => cells.map(cell => cell.getAttribute('title')));
+    const expected = Array.from(bits, (bit, i) => `bit ${i}: ${bit} — secret #${bit} revealed`);
+
+    await message.fill(signed);
+    await page.locator('#lamport-gen').click();
+    await sign.click();
+    await expect(page.locator('#lamport-grid-summary')).toContainText('256 positions have exactly one private half revealed');
+    expect(await cellTitles()).toEqual(expected);
+
+    await message.fill(edited);
+    await verify.click();
+    await expect(result).toContainText('INVALID');
+    expect(await cellTitles()).toEqual(expected);
+    await message.fill(signed);
+    await verify.click();
+    await expect(result).toContainText('✓ valid');
+    expect(await cellTitles()).toEqual(expected);
+
+    await page.locator('#lamport-gen').click();
+    await expect(page.locator('#lamport-grid-summary')).toContainText('No signature yet');
+    expect(await cellTitles()).toEqual(Array(256).fill(null));
+    const scan = await new AxeBuilder({ page }).include('#lamport-grid')
+      .include('.lamport-controls').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(scan.violations).toEqual([]);
   });
 
   test('a second signature leaks both halves at exactly the differing bits', async ({ page }) => {

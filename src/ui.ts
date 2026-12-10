@@ -1776,7 +1776,7 @@ function renderLamportDemo(): HTMLElement {
         <p class="section-kicker">Real crypto, live</p>
         <h2>One-Time Signatures in Your Browser</h2>
         <p class="section-footnote">
-          Lamport (1979), the simplest hash-based signature — running real SHA-256 here in your browser. The 256-cell grid colours each digest bit by which key-half was revealed. Sign once, never again: the whole reason SPHINCS+ wraps OTS leaves in a hypertree and XMSS/LMS use a counter.
+          Lamport (1979), a hash-based one-time signature, uses real SHA-256 here. The 256-cell grid shows which key halves the signatures actually revealed. Checking an edited message leaves that evidence in place. Generate a fresh Lamport key for each ordinary signature. SLH-DSA uses WOTS+ in its hypertree, and stateful XMSS and LMS track which leaves have been used.
         </p>
       </div>
     </div>
@@ -1908,6 +1908,7 @@ function renderLamportDemo(): HTMLElement {
 			if (!digest) {
 				cell.className = 'lc';
 				cell.style.transitionDelay = '';
+				cell.removeAttribute('title');
 				continue;
 			}
 			const bit = bitAt(digest, i);
@@ -2036,7 +2037,6 @@ function renderLamportDemo(): HTMLElement {
 				? `✗ INVALID · message edited since signing (digest 0x${shortHex(digest)} ≠ signing digest)`
 				: `✗ INVALID · digest 0x${shortHex(digest)} ≠ signing digest`;
 		verifyResult.className = `rec-line-value ${ok ? 'lamport-ok' : 'lamport-bad'}`;
-		paintDigestGrid(digest, true);
 	}
 
 	async function doTamper(): Promise<void> {
