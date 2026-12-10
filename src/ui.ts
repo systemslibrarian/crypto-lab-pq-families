@@ -670,7 +670,7 @@ function renderHandshakeCalculator(): HTMLElement {
     <div class="section-heading-row">
       <div>
         <p class="section-kicker">Try it</p>
-        <h2>Handshake Bytes</h2>
+        <h2 id="handshake-heading" tabindex="-1">Handshake Bytes</h2>
         <p class="section-footnote">
           Compare the raw key and signature sizes of your choices with an X25519 + ECDSA P-256 baseline. An encoded TLS handshake also carries certificates, extensions and framing.
         </p>
@@ -979,13 +979,14 @@ function renderHandshakeCalculator(): HTMLElement {
 		paint();
 	});
 
-	// Cross-section drive: the recommender wizard dispatches this custom event
-	// when the user clicks "Try this combo", so the calculator updates and
-	// scrolls into view in a single gesture.
+	// Move both the viewport and keyboard focus when the picker opens this calculator.
+	const heading = section.querySelector<HTMLHeadingElement>('#handshake-heading')!;
 	window.addEventListener('pq-handshake-set', (e) => {
 		const detail = (e as CustomEvent<{ kem: string; sig: string; hybrid: boolean }>).detail;
 		applyConfig(detail.kem, detail.sig, detail.hybrid);
-		section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		heading.focus({ preventScroll: true });
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		section.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
 	});
 
 	return section;

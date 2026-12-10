@@ -264,6 +264,27 @@ test('the stack picker keeps keyboard position and separates compact examples fr
   await expect(page.locator('[data-scheme="Classic McEliece 348864"]')).toContainText('ISO/IEC 18033-2 Amendment 2');
 });
 
+test('the stack picker moves keyboard focus into the calculator with the chosen components', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const picker = page.locator('#section-recommend');
+  const calculator = page.locator('#section-handshake');
+  await picker.getByRole('button', { name: /Try this combo in the calculator/ }).press('Enter');
+  await expect(calculator.getByRole('radio', { name: /ML-KEM-768/, checked: true })).toBeVisible();
+  await expect(calculator.getByRole('radio', { name: /ML-DSA-65/, checked: true })).toBeVisible();
+  await expect(calculator.getByRole('checkbox', { name: /Hybrid hedge/ })).toBeChecked();
+  // FIPS 203 Table 3, FIPS 204 Table 2, two signatures, and the 256-byte raw classical model.
+  await expect(calculator.locator('.hs-row--pqc .hs-total')).toHaveAttribute('title', 'Exact sum: 11,098 B');
+  await expect(calculator.getByRole('heading', { name: 'Handshake Bytes' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(calculator.getByText('How the segments break down', { exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(calculator.getByRole('button', { name: 'NIST primaries' })).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('#section-handshake')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('Prange sliders expose the exact inputs used by the calculation', async ({ page }) => {
   const n = page.locator('#isd-n');
   const k = page.locator('#isd-k');
