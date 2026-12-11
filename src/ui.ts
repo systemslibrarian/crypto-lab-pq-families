@@ -1209,11 +1209,12 @@ function renderLatticeViz(): HTMLElement {
 		if (s.done) {
 			return `<strong>Step ${stepNo}</strong> · ${order} · μ = 0 → nothing left to subtract. <strong>Fixed point:</strong> the basis is Lagrange-reduced and b₁ is a shortest non-zero vector.`;
 		}
+		const subtractionTarget = s.swapped ? s.before.b1 : s.before.b2;
 		const n1 = vecNorm(s.after.b1);
 		const n2 = vecNorm(s.after.b2);
 		return (
 			`<strong>Step ${stepNo}</strong> · ${order} · μ = ${s.mu} · b₂ ← b₂ − ${s.mu}·b₁ ` +
-			`· ‖b₂‖ ${vecNorm(s.before.b2).toFixed(3)} → ${n2.toFixed(3)} ` +
+			`· ‖b₂‖ ${vecNorm(subtractionTarget).toFixed(3)} → ${n2.toFixed(3)} ` +
 			`· ‖b₁‖ ${n1.toFixed(3)} · defect ${orthogonalityDefect(s.after.b1, s.after.b2).toFixed(3)}`
 		);
 	}

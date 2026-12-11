@@ -102,6 +102,24 @@ test('lattice keyboard movement distinguishes 45-degree and orthogonal bases', a
   expect(scan.violations).toEqual([]);
 });
 
+test('lattice reduction names the length of the vector it subtracts from after a swap', async ({ page }) => {
+  const panel = page.locator('#section-lattice');
+  await panel.locator('[data-lat-preset="orthogonal"]').click();
+  const endpoint = panel.getByRole('button', { name: 'Basis vector b2 endpoint' });
+  await endpoint.press('Shift+ArrowRight');
+  await endpoint.press('Shift+ArrowRight');
+  await panel.locator('[data-lat-preset="step"]').click();
+
+  const step = panel.locator('#lat-steps li');
+  await expect(step).toContainText('swap b₁ ↔ b₂');
+  await expect(step).toContainText('μ = 1');
+  await expect(step).toContainText('‖b₂‖ 3.000 → 2.236');
+  await expect(panel.locator('.lat-b2-text')).toHaveText('(1.00, -2.00)');
+
+  await endpoint.press('ArrowRight');
+  await expect(step).toHaveCount(0);
+});
+
 test('the hash family separates the listed signatures from key establishment', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('#family-tab-hash').press('Enter');
