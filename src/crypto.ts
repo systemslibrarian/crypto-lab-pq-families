@@ -255,6 +255,20 @@ export function dot(a: Vec2, b: Vec2): number {
 	return a.x * b.x + a.y * b.y;
 }
 
+// Allow for roundoff at equal lengths and half-integer projections.
+const REDUCTION_ROUNDOFF = 4 * Number.EPSILON;
+
+function isShorter(a: Vec2, b: Vec2): boolean {
+	const lengthSquared = dot(b, b);
+	return dot(a, a) < lengthSquared * (1 - REDUCTION_ROUNDOFF);
+}
+
+function reductionMultiple(shorter: Vec2, longer: Vec2): number {
+	const projection = dot(shorter, longer) / dot(shorter, shorter);
+	// At ±½, subtraction preserves the length. Keep the current basis in that tie.
+	return Math.abs(projection) <= 0.5 + REDUCTION_ROUNDOFF ? 0 : Math.round(projection);
+}
+
 // Area of the fundamental parallelogram = |det [b1 b2]| = covolume of the lattice.
 export function determinant(b1: Vec2, b2: Vec2): number {
 	return Math.abs(b1.x * b2.y - b1.y * b2.x);
@@ -318,7 +332,7 @@ export function shortestVec(
 export type LagrangeStep = {
 	/** ‖b2‖ < ‖b1‖ on entry, so the vectors were exchanged before subtracting. */
 	swapped: boolean;
-	/** μ = round(⟨b1,b2⟩ / ⟨b1,b1⟩) after ordering. μ = 0 means the fixed point. */
+	/** Rounded projection after ordering, with zero chosen at ±½. */
 	mu: number;
 	before: { b1: Vec2; b2: Vec2 };
 	after: { b1: Vec2; b2: Vec2 };
@@ -334,7 +348,7 @@ export type LagrangeStep = {
 export function lagrangeGaussStepDetailed(b1: Vec2, b2: Vec2): LagrangeStep {
 	const before = { b1, b2 };
 	let swapped = false;
-	if (norm(b2) < norm(b1)) {
+	if (isShorter(b2, b1)) {
 		const tmp = b1;
 		b1 = b2;
 		b2 = tmp;
@@ -345,8 +359,7 @@ export function lagrangeGaussStepDetailed(b1: Vec2, b2: Vec2): LagrangeStep {
 	if (basisReductionLimit(b1, b2) !== null) {
 		return { swapped, mu: 0, before, after: { b1, b2 }, done: true, degenerate: true };
 	}
-	const d = dot(b1, b1);
-	const mu = Math.round(dot(b1, b2) / d);
+	const mu = reductionMultiple(b1, b2);
 	const after =
 		mu === 0 ? { b1, b2 } : { b1, b2: { x: b2.x - mu * b1.x, y: b2.y - mu * b1.y } };
 	return { swapped, mu, before, after, done: mu === 0, degenerate: false };
@@ -397,7 +410,7 @@ export function shortestVector(b1: Vec2, b2: Vec2): ShortestVector | null {
 	let c1 = { a: 1, b: 0 };
 	let c2 = { a: 0, b: 1 };
 	const swapIfNeeded = (): void => {
-		if (norm(v2) < norm(v1)) {
+		if (isShorter(v2, v1)) {
 			[v1, v2] = [v2, v1];
 			[c1, c2] = [c2, c1];
 		}
@@ -405,9 +418,8 @@ export function shortestVector(b1: Vec2, b2: Vec2): ShortestVector | null {
 
 	for (let i = 0; i < 1000; i++) {
 		swapIfNeeded();
-		const d = dot(v1, v1);
-		if (d === 0) return null;
-		const mu = Math.round(dot(v1, v2) / d);
+		if (dot(v1, v1) === 0) return null;
+		const mu = reductionMultiple(v1, v2);
 		if (mu === 0) break;
 		v2 = { x: v2.x - mu * v1.x, y: v2.y - mu * v1.y };
 		c2 = { a: c2.a - mu * c1.a, b: c2.b - mu * c1.b };
@@ -425,11 +437,9 @@ export function lagrangeGaussReduce(
 ): { b1: Vec2; b2: Vec2 } {
 	let cur = { b1, b2 };
 	for (let i = 0; i < maxIters; i++) {
-		const next = lagrangeGaussStep(cur.b1, cur.b2);
-		if (next.b2.x === cur.b2.x && next.b2.y === cur.b2.y && norm(next.b1) <= norm(next.b2)) {
-			return next;
-		}
-		cur = next;
+		const step = lagrangeGaussStepDetailed(cur.b1, cur.b2);
+		cur = step.after;
+		if (step.done) break;
 	}
 	return cur;
 }

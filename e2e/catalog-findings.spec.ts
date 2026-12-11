@@ -120,6 +120,21 @@ test('lattice reduction names the length of the vector it subtracts from after a
   await expect(step).toHaveCount(0);
 });
 
+test('the hexagonal lattice starts at a reduction fixed point', async ({ page }) => {
+  const panel = page.locator('#section-lattice');
+  await panel.getByRole('button', { name: 'Hexagonal lattice' }).click();
+  await expect(panel.locator('.lat-short-text')).toContainText('‖·‖ = 2.000');
+  await panel.getByRole('button', { name: 'Run to fixed point' }).click();
+
+  const trace = panel.locator('#lat-steps li');
+  await expect(trace).toHaveCount(1);
+  await expect(trace).toContainText('μ = 0');
+  await expect(trace).toContainText('Fixed point');
+  await expect(panel.locator('.lat-b1-text')).toHaveText('(2.00, 0.00)');
+  await expect(panel.locator('.lat-b2-text')).toHaveText('(1.00, 1.73)');
+  await expect(panel.locator('.lat-det')).toHaveText('3.464');
+});
+
 test('the hash family separates the listed signatures from key establishment', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('#family-tab-hash').press('Enter');

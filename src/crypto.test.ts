@@ -545,6 +545,21 @@ describe('lagrangeGaussStepDetailed / lagrangeGaussTrace', () => {
 		expect(s.after.b2).toEqual({ x: 0, y: 1 });
 	});
 
+	it('keeps equally short hexagonal bases and reduces strictly past the half boundary', () => {
+		const first = { x: 2, y: 0 };
+		for (const sign of [-1, 1]) {
+			const second = { x: sign, y: Math.sqrt(3) };
+			const trace = lagrangeGaussTrace(first, second);
+			expect(trace).toHaveLength(1);
+			expect(trace[0]).toMatchObject({ swapped: false, mu: 0, done: true });
+			expect(trace[0].after).toEqual({ b1: first, b2: second });
+			expect(shortestVector(first, second)).toEqual({ ...first, a: 1, b: 0 });
+		}
+		const step = lagrangeGaussStepDetailed(first, { x: 1.25, y: 2 });
+		expect(step.mu).toBe(1);
+		expect(step.after.b2).toEqual({ x: -0.75, y: 2 });
+	});
+
 	it('lagrangeGaussStep is the detailed step with the trace discarded', () => {
 		const bases: [Vec2, Vec2][] = [
 			[{ x: 5, y: 2 }, { x: 6, y: 2.4 }],

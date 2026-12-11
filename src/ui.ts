@@ -1161,7 +1161,7 @@ function renderLatticeViz(): HTMLElement {
         <div class="lat-trace">
           <p class="hero-metric-label" id="lat-trace-title">Reduction trace</p>
           <ol class="lat-steps" id="lat-steps" aria-labelledby="lat-trace-title"></ol>
-          <p class="lat-trace-empty" id="lat-trace-empty">No steps yet. Each step does exactly two things: order the pair so ‖b₁‖ ≤ ‖b₂‖, then subtract μ = ⌊⟨b₁,b₂⟩/⟨b₁,b₁⟩⌉ copies of b₁ from b₂. The reduction stops the first time μ comes out 0 — that is the fixed point, and in two dimensions b₁ is then provably a shortest vector.</p>
+          <p class="lat-trace-empty" id="lat-trace-empty">No steps yet. Order the pair by length, then round the projection ⟨b₁,b₂⟩/⟨b₁,b₁⟩ to find how many copies of b₁ to subtract from b₂. When the projection has magnitude at most ½, choose μ = 0. At exactly ±½, subtracting would leave the length unchanged. This is a reduced basis, and b₁ is a shortest vector in the full-rank 2D lattice.</p>
         </div>
         <p class="lat-note">Basis reduction can produce shorter, less skewed vectors for the same lattice. An orthogonality defect near 1 measures how close the vectors are to forming right angles. Some lattice cryptosystems use a secret short basis as a trapdoor. ML-KEM uses noisy module equations (Module Learning with Errors). This 2D demo shows basis reduction and how an integer change of basis preserves the lattice.</p>
       </div>
