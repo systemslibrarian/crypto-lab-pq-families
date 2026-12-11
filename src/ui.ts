@@ -1196,7 +1196,6 @@ function renderLatticeViz(): HTMLElement {
 
 	function describeStep(s: ReturnType<typeof lagrangeGaussStepDetailed>): string {
 		stepNo++;
-		const order = s.swapped ? 'swap b₁ ↔ b₂ (‖b₂‖ was shorter)' : 'already ordered, ‖b₁‖ ≤ ‖b₂‖';
 		if (s.degenerate) {
 			const limit = basisReductionLimit(s.before.b1, s.before.b2);
 			const reason = limit === 'rank-zero'
@@ -1204,8 +1203,9 @@ function renderLatticeViz(): HTMLElement {
 				: limit === 'rank-one'
 					? 'the integer span is a rank-one lattice, outside this full-rank 2D reducer'
 					: 'the determinant is too small relative to the vector lengths for this numerical reduction';
-			return `<strong>Step ${stepNo}</strong> · ${order} · reduction stopped: ${reason}.`;
+			return `<strong>Step ${stepNo}</strong> · reduction stopped: ${reason}.`;
 		}
+		const order = s.swapped ? 'swap b₁ ↔ b₂ (‖b₂‖ was shorter)' : 'already ordered, ‖b₁‖ ≤ ‖b₂‖';
 		if (s.done) {
 			return `<strong>Step ${stepNo}</strong> · ${order} · μ = 0 → nothing left to subtract. <strong>Fixed point:</strong> the basis is Lagrange-reduced and b₁ is a shortest non-zero vector.`;
 		}

@@ -135,6 +135,22 @@ test('the hexagonal lattice starts at a reduction fixed point', async ({ page })
   await expect(panel.locator('.lat-det')).toHaveText('3.464');
 });
 
+test('an unsupported rank-one pair keeps both generator labels when reduction stops', async ({ page }) => {
+  await page.goto('.#section-lattice');
+  const section = page.locator('#section-lattice');
+  await section.locator('[data-lat-preset="orthogonal"]').click();
+  const second = section.locator('.lat-handle--b2');
+  await second.press('Shift+ArrowDown');
+  await second.press('Shift+ArrowDown');
+  await expect(section.locator('.lat-b1-text')).toHaveText('(3.00, 0.00)');
+  await expect(section.locator('.lat-b2-text')).toHaveText('(0.00, 0.00)');
+  await section.getByRole('button', { name: 'Run to fixed point' }).press('Enter');
+  await expect(section.locator('#lat-steps')).toContainText('reduction stopped: the integer span is a rank-one lattice');
+  await expect(section.locator('#lat-steps')).not.toContainText(/swap|Fixed point|already ordered/);
+  await expect(section.locator('.lat-b1-text')).toHaveText('(3.00, 0.00)');
+  await expect(section.locator('.lat-b2-text')).toHaveText('(0.00, 0.00)');
+});
+
 test('the hash family separates the listed signatures from key establishment', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('#family-tab-hash').press('Enter');

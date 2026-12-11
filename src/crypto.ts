@@ -347,17 +347,16 @@ export type LagrangeStep = {
 
 export function lagrangeGaussStepDetailed(b1: Vec2, b2: Vec2): LagrangeStep {
 	const before = { b1, b2 };
+	// Leave unsupported inputs exactly as shown, even when b₂ is shorter.
+	if (basisReductionLimit(b1, b2) !== null) {
+		return { swapped: false, mu: 0, before, after: before, done: true, degenerate: true };
+	}
 	let swapped = false;
 	if (isShorter(b2, b1)) {
 		const tmp = b1;
 		b1 = b2;
 		b2 = tmp;
 		swapped = true;
-	}
-	// Reject the same boundaries as shortestVector(), including roundoff
-	// near a singular basis.
-	if (basisReductionLimit(b1, b2) !== null) {
-		return { swapped, mu: 0, before, after: { b1, b2 }, done: true, degenerate: true };
 	}
 	const mu = reductionMultiple(b1, b2);
 	const after =
