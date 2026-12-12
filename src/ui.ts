@@ -260,7 +260,7 @@ function renderExplorer(): HTMLElement {
       <div>
         <p class="section-kicker">Explore</p>
         <h2 id="playground-heading">The Five Families</h2>
-        <p class="section-footnote">Select a family to see its hard problem, tradeoffs, and representative schemes. The family status describes the most advanced scheme shown, not every scheme in that family. <span class="kbd-tip">Tip: press <kbd>1</kbd>\u2013<kbd>5</kbd> to jump between families.</span></p>
+        <p class="section-footnote">Select a family to see its hard problem, tradeoffs, and representative schemes. Family badges summarize progress in NIST’s post-quantum program. Individual scheme cards give their own status, including standards from other bodies. <span class="kbd-tip">Tip: press <kbd>1</kbd>\u2013<kbd>5</kbd> to jump between families.</span></p>
       </div>
     </div>
     <div class="family-tabs" role="tablist" aria-label="PQC families"></div>
@@ -1096,7 +1096,7 @@ function renderTable(): HTMLElement {
             <th>Hard problem</th>
             <th>Provides</th>
             <th>Public key range</th>
-            <th>Status</th>
+            <th>NIST progress</th>
           </tr>
         </thead>
         <tbody></tbody>

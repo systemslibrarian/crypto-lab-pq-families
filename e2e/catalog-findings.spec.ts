@@ -40,6 +40,13 @@ test('UOV medians, NIST category 4, and HQC selection status match their sources
   const hqc = page.locator('.tl-event').filter({ hasText: 'HQC selected as second KEM' });
   await expect(hqc.locator('.tl-kind')).toHaveText('Milestone');
   await expect(hqc).toContainText('chooses HQC');
+  await page.locator('#family-tab-code').click();
+  await expect(page.getByText('Family badges summarize progress in NIST’s post-quantum program.', { exact: false })).toBeVisible();
+  const code = page.locator('#family-detail');
+  await expect(code.getByRole('heading', { name: 'Code-based Selected' })).toBeVisible();
+  await expect(code.locator('[data-scheme="Classic McEliece 348864"]')).toContainText('ISO/IEC 18033-2 Amendment 2');
+  await expect(code.locator('[data-scheme="HQC-128"]')).toContainText('NIST-selected 2025');
+  await expect(page.getByRole('columnheader', { name: 'NIST progress' })).toBeVisible();
   const sike = page.locator('.tl-event').filter({ hasText: 'SIKE broken' });
   await expect(sike).toContainText('SIKEp434 implementation took about one hour');
   await expect(sike).toContainText('about twenty hours for SIKEp751');
