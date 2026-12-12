@@ -729,14 +729,14 @@ export const FAMILIES: Family[] = [
 		maturity: 'research',
 		confidence: 20,
 		summary:
-			'Once prized for small keys, the leading isogeny KEM SIKE was decisively broken in 2022 by the Castryck\u2013Decru attack, which recovered keys in roughly an hour. That result did not break every isogeny construction: SQIsign advanced to Round 3 of NIST\u2019s additional-signatures process on 14 May 2026 (NIST IR 8610) and remains a research candidate there, while this family has no NIST KEM candidate.',
+			'Once prized for small keys, the leading isogeny KEM SIKE was decisively broken in 2022 by the Castryck\u2013Decru attack, with an early reported time of about one hour for SIKEp434. Other parameter sets took different amounts of time. That result did not break every isogeny construction: SQIsign advanced to Round 3 of NIST\u2019s additional-signatures process on 14 May 2026 (NIST IR 8610) and remains a research candidate there, while this family has no NIST KEM candidate.',
 		strengths: [
 			'Compact keys and signatures in some schemes, including SQIsign',
 			'Elegant connection to classical elliptic-curve theory',
 			'SQIsign offers very compact signatures and remains under study',
 		],
 		weaknesses: [
-			'SIKE was broken in 2022 (Castryck\u2013Decru, key recovery in about an hour)',
+			'SIKE was broken in 2022 (Castryck\u2013Decru, early SIKEp434 key recovery in about one hour)',
 			'Slow operations compared with lattice schemes',
 			'No isogeny KEM has been standardised; confidence is rebuilding slowly',
 		],
@@ -823,7 +823,7 @@ export const FAMILIES: Family[] = [
 				year: 2023,
 				name: 'Castryck\u2013Decru key recovery on SIDH/SIKE',
 				venue: 'Eurocrypt 2023',
-				summary: 'Polynomial-time classical attack via Kani\u2019s theorem; ran in \u2248 1 hour on a single core. Generalised by Maino\u2013Martindale and Robert within weeks. Disclosed on ePrint in July 2022 \u2014 which is when SIKE actually died \u2014 and published at Eurocrypt 2023; this list is ordered by publication venue, the events timeline by when they happened.',
+				summary: 'The early SIKEp434 implementation took about one hour. The SIKE team reported about twenty hours for SIKEp751 and noted that later versions were faster. The result was disclosed in 2022 and published at EUROCRYPT 2023.',
 			},
 			{
 				year: 2013,
@@ -981,9 +981,9 @@ export const TIMELINE: TimelineEvent[] = [
 	},
 	{
 		year: 2022,
-		title: 'SIKE broken in an hour',
+		title: 'SIKE broken',
 		kind: 'broken',
-		body: 'Castryck and Decru publish a classical key-recovery attack on SIKE that runs in roughly one hour on a single core. The leading isogeny KEM is out.',
+		body: 'Castryck and Decru disclose classical key recovery against SIKE. The early SIKEp434 implementation took about one hour, compared with about twenty hours for SIKEp751.',
 	},
 	{
 		year: 2022,

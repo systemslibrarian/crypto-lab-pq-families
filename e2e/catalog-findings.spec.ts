@@ -40,6 +40,9 @@ test('UOV medians, NIST category 4, and HQC selection status match their sources
   const hqc = page.locator('.tl-event').filter({ hasText: 'HQC selected as second KEM' });
   await expect(hqc.locator('.tl-kind')).toHaveText('Milestone');
   await expect(hqc).toContainText('chooses HQC');
+  const sike = page.locator('.tl-event').filter({ hasText: 'SIKE broken' });
+  await expect(sike).toContainText('SIKEp434 implementation took about one hour');
+  await expect(sike).toContainText('about twenty hours for SIKEp751');
 });
 
 test('family summaries, timeline, and recommendations scope their claims', async ({ page }) => {

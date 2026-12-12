@@ -631,7 +631,7 @@ const BREAK_LABS: Record<
 		href: 'https://systemslibrarian.github.io/crypto-lab-isogeny-gate/',
 		label: 'crypto-lab-isogeny-gate',
 		attackName: 'Castryck–Decru key recovery on SIDH/SIKE',
-		what: 'runs a genuine commutative isogeny key exchange over GF(419) with exact BigInt arithmetic, and shows why the torsion-point images SIDH published are precisely what Castryck–Decru converted into a one-hour key recovery.',
+		what: 'runs a genuine commutative isogeny key exchange over GF(419) with exact BigInt arithmetic, and shows why the torsion-point images SIDH published are precisely what Castryck–Decru converted into key recovery, which took about an hour for the early SIKEp434 implementation.',
 	},
 };
 
