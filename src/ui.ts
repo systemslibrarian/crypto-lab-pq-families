@@ -677,6 +677,11 @@ function renderHandshakeCalculator(): HTMLElement {
           <details class="inline-details"><summary>How the segments break down</summary>
             <p><em>Client key share</em> + <em>server key share</em> + <em>server cert public key</em> + <em>cert chain signature</em> + <em>transcript signature</em>. The chain-depth control adds intermediate certs (pk + sig each).</p>
             <p>The classical model counts two 32-byte X25519 shares, a 64-byte P-256 public coordinate pair, and two 64-byte ECDSA scalar pairs. With no intermediate certificates, that is 256 raw bytes. Real TLS uses encoded keys and DER-encoded ECDSA signatures, whose lengths can vary. <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.3">TLS 1.3 CertificateVerify</a>.</p>
+            <table class="hs-breakdown">
+              <caption>Current component sizes in bytes</caption>
+              <thead><tr><th scope="col">Component</th><th scope="col">Selected</th><th scope="col">Classical</th></tr></thead>
+              <tbody id="hs-breakdown-rows"></tbody>
+            </table>
           </details>
       </div>
     </div>
@@ -714,7 +719,7 @@ function renderHandshakeCalculator(): HTMLElement {
       <span class="legend-dot legend-dot--hybrid"></span><span>Classical hybrid</span>
     </div>
 
-    <p class="hs-note" id="hs-note"></p>
+    <p class="hs-note" id="hs-note" role="status"></p>
     <div class="hs-broken" id="hs-broken" role="region" aria-label="How the selected broken scheme fell" hidden></div>
   `;
 
@@ -877,6 +882,21 @@ function renderHandshakeCalculator(): HTMLElement {
 			});
 		}
 		classicalSegBytes.push({ cls: 'verifysig', bytes: CLASSICAL_BASELINE.sigOut });
+
+		const componentLabels: Record<string, string> = {
+			kempk: 'Client key share',
+			kemct: 'Server key share',
+			sigpk: 'Leaf certificate public key',
+			certsig: 'Leaf certificate signature',
+			verifysig: 'Transcript signature',
+			hybrid: 'Added classical components',
+		};
+		const breakdown = section.querySelector('#hs-breakdown-rows')!;
+		breakdown.innerHTML = segments.map((segment, i) => {
+			const label = segment.cls === 'chain' ? `Intermediate certificate ${segment.label.slice(4)}` : componentLabels[segment.cls];
+			return `<tr><th scope="row">${label}</th><td>${segment.bytes.toLocaleString()}</td><td>${(classicalSegBytes[i]?.bytes ?? 0).toLocaleString()}</td></tr>`;
+		}).join('') + `<tr><th scope="row">Total</th><td>${pqcTotal.toLocaleString()}</td><td>${classical.toLocaleString()}</td></tr>`;
+
 		const classicalSegMarkup = classicalSegBytes
 			.map((s) => {
 				const pct = (s.bytes / scaleMax) * 100;
@@ -919,7 +939,7 @@ function renderHandshakeCalculator(): HTMLElement {
 			kem.maturity === 'broken' || sig.maturity === 'broken'
 				? `<strong class="hs-note-warn">\u26a0 One of these schemes is broken \u2014 shown for comparison only.</strong> `
 				: '';
-		noteHost.innerHTML = `${brokenWarn}The selected cryptographic components total <strong>${formatBytes(pqcTotal)}</strong> \u2014 about <strong>${ratioText}\u00d7</strong> the classical baseline (<strong>${formatBytes(classical)}</strong>).${state.hybrid ? ' Hybrid byte counts do not establish security: preserving it when one component fails requires a robust combiner, authenticated binding and downgrade resistance.' : ''}`;
+		noteHost.innerHTML = `${brokenWarn}The selected cryptographic components total <strong>${pqcTotal.toLocaleString()} B</strong> \u2014 about <strong>${ratioText}\u00d7</strong> the classical baseline (<strong>${classical.toLocaleString()} B</strong>).${state.hybrid ? ' Hybrid byte counts do not establish security: preserving it when one component fails requires a robust combiner, authenticated binding and downgrade resistance.' : ''}`;
 
 		paintBrokenPanel([
 			{ role: 'KEM', family: kemPick.family, scheme: kem },

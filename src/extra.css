@@ -1382,6 +1382,29 @@
   line-height: 1.55;
 }
 
+.hs-breakdown {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.hs-breakdown caption,
+.hs-breakdown th {
+  text-align: left;
+}
+
+.hs-breakdown th,
+.hs-breakdown td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hs-breakdown td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 /* pin button on scheme cards */
 .panel-card--scheme {
   position: relative;

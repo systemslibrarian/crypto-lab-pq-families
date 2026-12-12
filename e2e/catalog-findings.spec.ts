@@ -399,3 +399,32 @@ test('Shor context identifies the affected assumptions', async ({ page }) => {
   await expect(page.locator('.glossary-item').filter({ hasText: 'Shor’s algorithm' }))
     .toContainText('finite-field or elliptic-curve discrete logarithms');
 });
+
+test('the keyboard handshake breakdown exposes exact current component sizes', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 790 });
+  const calc = page.locator('#section-handshake');
+  await calc.getByText('How the segments break down', { exact: true }).press('Enter');
+  const table = calc.getByRole('table', { name: 'Current component sizes in bytes' });
+  const row = (label: string) => table.getByRole('row').filter({
+    has: page.getByRole('rowheader', { name: label, exact: true }),
+  });
+  await expect(row('Client key share').getByRole('cell')).toHaveText(['1,184', '32']);
+  await expect(row('Server key share').getByRole('cell')).toHaveText(['1,088', '32']);
+  await expect(row('Leaf certificate public key').getByRole('cell')).toHaveText(['1,952', '64']);
+  await expect(row('Total').getByRole('cell')).toHaveText(['10,842', '256']);
+  await expect(calc.getByRole('status')).toContainText('10,842 B');
+
+  const depth = calc.getByRole('radiogroup', { name: 'Cert chain depth' });
+  await depth.getByRole('radio', { name: '0' }).press('ArrowRight');
+  await expect(row('Intermediate certificate 1').getByRole('cell')).toHaveText(['5,261', '128']);
+  await expect(row('Total').getByRole('cell')).toHaveText(['16,103', '384']);
+  await calc.getByRole('checkbox', { name: /Hybrid hedge/ }).press('Space');
+  await expect(row('Added classical components').getByRole('cell')).toHaveText(['384', '0']);
+  await expect(row('Total').getByRole('cell')).toHaveText(['16,487', '384']);
+  await expect(calc.getByRole('status')).toContainText('16,487 B');
+  const tableFits = await table.evaluate((element) => element.getBoundingClientRect().right <= window.innerWidth);
+  expect(tableFits).toBe(true);
+  const scan = await new AxeBuilder({ page }).include('#section-handshake')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
