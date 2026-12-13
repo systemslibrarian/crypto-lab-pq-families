@@ -703,7 +703,7 @@ function renderHandshakeCalculator(): HTMLElement {
       </div>
       <label class="hybrid-toggle">
         <input type="checkbox" id="hs-hybrid" />
-        <span><strong>Hybrid hedge</strong> \u2014 also send X25519 + ECDSA alongside the PQC scheme</span>
+        <span><strong>Hybrid hedge</strong> \u2014 add raw X25519 and ECDSA component sizes to this estimate</span>
       </label>
     </div>
 
@@ -908,7 +908,7 @@ function renderHandshakeCalculator(): HTMLElement {
 		stackHost.innerHTML = `
       <div class="hs-row hs-row--pqc">
         <div class="hs-label">
-          <span class="hs-label-name">PQC handshake</span>
+          <span class="hs-label-name">Selected components</span>
           <span class="hs-label-detail">${kem.name} + ${sig.name}${state.hybrid ? ' + X25519/ECDSA' : ''}</span>
         </div>
         <div class="hs-track">${pqcSegMarkup}</div>
@@ -939,7 +939,7 @@ function renderHandshakeCalculator(): HTMLElement {
 			kem.maturity === 'broken' || sig.maturity === 'broken'
 				? `<strong class="hs-note-warn">\u26a0 One of these schemes is broken \u2014 shown for comparison only.</strong> `
 				: '';
-		noteHost.innerHTML = `${brokenWarn}The selected cryptographic components total <strong>${pqcTotal.toLocaleString()} B</strong> \u2014 about <strong>${ratioText}\u00d7</strong> the classical baseline (<strong>${classical.toLocaleString()} B</strong>).${state.hybrid ? ' Hybrid byte counts do not establish security: preserving it when one component fails requires a robust combiner, authenticated binding and downgrade resistance.' : ''}`;
+		noteHost.innerHTML = `${brokenWarn}The selected cryptographic components total <strong>${pqcTotal.toLocaleString()} B</strong> \u2014 about <strong>${ratioText}\u00d7</strong> the classical baseline (<strong>${classical.toLocaleString()} B</strong>).${state.hybrid ? ' This estimate adds both X25519 shares and the modeled ECDSA certificate and transcript components. <a href="https://www.rfc-editor.org/rfc/rfc10024.html#section-4">X25519MLKEM768</a> specifies the hybrid key exchange. TLS negotiates its authentication algorithms separately. Preserving security when one component fails requires a robust combiner, authenticated binding and downgrade resistance.' : ''}`;
 
 		paintBrokenPanel([
 			{ role: 'KEM', family: kemPick.family, scheme: kem },

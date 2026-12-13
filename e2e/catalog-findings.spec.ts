@@ -432,6 +432,9 @@ test('the keyboard handshake breakdown exposes exact current component sizes', a
   await expect(row('Added classical components').getByRole('cell')).toHaveText(['384', '0']);
   await expect(row('Total').getByRole('cell')).toHaveText(['16,487', '384']);
   await expect(calc.getByRole('status')).toContainText('16,487 B');
+  await expect(calc.getByRole('status')).toContainText('TLS negotiates its authentication algorithms separately.');
+  await expect(calc.getByRole('link', { name: 'X25519MLKEM768' })).toHaveAttribute('href',
+    'https://www.rfc-editor.org/rfc/rfc10024.html#section-4');
   const tableFits = await table.evaluate((element) => element.getBoundingClientRect().right <= window.innerWidth);
   expect(tableFits).toBe(true);
   const scan = await new AxeBuilder({ page }).include('#section-handshake')
