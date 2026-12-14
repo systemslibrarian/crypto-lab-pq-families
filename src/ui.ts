@@ -1921,6 +1921,8 @@ function renderLamportDemo(): HTMLElement {
 	const gridSummary = section.querySelector('#lamport-grid-summary') as HTMLElement;
 	const keyState = section.querySelector('#lamport-key-state') as HTMLElement;
 	const verifyResult = section.querySelector('#lamport-result') as HTMLElement;
+	const leakNote = section.querySelector('#lamport-leak-note') as HTMLElement;
+	const initialLeakNote = leakNote.textContent;
 
 	function paintDigestGrid(digest: Uint8Array | null, sigPresent: boolean, animate = false): void {
 		const cells = grid.querySelectorAll<HTMLElement>('.lc');
@@ -1963,36 +1965,45 @@ function renderLamportDemo(): HTMLElement {
 	}
 
 	async function doGen(): Promise<void> {
+		if (genBtn.disabled) return;
+		const restoreFocus = document.activeElement === genBtn;
 		genBtn.disabled = true;
 		signBtn.disabled = true;
 		verifyBtn.disabled = true;
 		tamperBtn.disabled = true;
 		sign2Btn.disabled = true;
 		genBtn.textContent = 'Generating…';
-		const t0 = performance.now();
-		kp = await lamportKeygen();
-		const dt = performance.now() - t0;
+		keyState.textContent = 'Generating a fresh keypair…';
+		kp = null;
 		lastSig = null;
 		lastSigMsg = null;
 		leak = emptyLeak(256);
 		digest1 = null;
 		resetLeakReadouts();
-		sign2Btn.disabled = true;
-		(section.querySelector('#lamport-priv') as HTMLElement).textContent =
-			`16,384 B · pos[0][0] = 0x${shortHex(kp.priv[0][0])} · keygen ${dt.toFixed(0)} ms`;
-		(section.querySelector('#lamport-pub') as HTMLElement).textContent =
-			`16,384 B · pos[0][0] = SHA-256(secret) = 0x${shortHex(kp.pub[0][0])}`;
-		(section.querySelector('#lamport-digest') as HTMLElement).textContent = '—';
-		(section.querySelector('#lamport-sig') as HTMLElement).textContent = '—';
-		(section.querySelector('#lamport-result') as HTMLElement).textContent = '—';
-		(section.querySelector('#lamport-result') as HTMLElement).className = 'rec-line-value';
+		leakNote.textContent = initialLeakNote;
+		for (const id of ['#lamport-priv', '#lamport-pub', '#lamport-digest', '#lamport-sig']) {
+			(section.querySelector(id) as HTMLElement).textContent = '—';
+		}
+		verifyResult.textContent = '—';
+		verifyResult.className = 'rec-line-value';
 		paintDigestGrid(null, false);
-		keyState.textContent = 'Fresh key ready for one ordinary signature.';
-		signBtn.disabled = false;
-		verifyBtn.disabled = true;
-		tamperBtn.disabled = true;
-		genBtn.disabled = false;
-		genBtn.textContent = 'Generate keypair';
+		const t0 = performance.now();
+		try {
+			kp = await lamportKeygen();
+			const dt = performance.now() - t0;
+			(section.querySelector('#lamport-priv') as HTMLElement).textContent =
+				`16,384 B · pos[0][0] = 0x${shortHex(kp.priv[0][0])} · keygen ${dt.toFixed(0)} ms`;
+			(section.querySelector('#lamport-pub') as HTMLElement).textContent =
+				`16,384 B · pos[0][0] = SHA-256(secret) = 0x${shortHex(kp.pub[0][0])}`;
+			keyState.textContent = 'Fresh key ready for one ordinary signature.';
+			signBtn.disabled = false;
+		} catch {
+			keyState.textContent = 'Key generation could not finish. Try Generate keypair again.';
+		} finally {
+			genBtn.disabled = false;
+			genBtn.textContent = 'Generate keypair';
+			if (restoreFocus && document.activeElement === document.body) genBtn.focus({ preventScroll: true });
+		}
 	}
 
 	async function doSign(): Promise<void> {

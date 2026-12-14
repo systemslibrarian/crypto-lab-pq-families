@@ -224,6 +224,48 @@ test('ordinary Lamport signing consumes the classroom key', async ({ page }) => 
   expect(scan.violations).toEqual([]);
 });
 
+test('ordinary Lamport key generation clears old evidence and allows retry after WebCrypto fails', async ({ page }) => {
+  const panel = page.locator('#section-lamport');
+  const generate = panel.getByRole('button', { name: 'Generate keypair' });
+  const sign = panel.getByRole('button', { name: 'Sign', exact: true });
+  const verify = panel.getByRole('button', { name: 'Verify', exact: true });
+  const verdict = panel.locator('#lamport-result');
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+
+  await generate.click();
+  await sign.click();
+  await verify.click();
+  await expect(verdict).toContainText('✓ valid');
+  await page.evaluate(() => {
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    const ready = new Promise<void>(resolve => window.addEventListener('finish-keygen-check', () => resolve(), { once: true }));
+    crypto.subtle.digest = async () => {
+      await ready;
+      throw new DOMException('Classroom key generation failed', 'OperationError');
+    };
+    window.addEventListener('restore-keygen-check', () => { crypto.subtle.digest = digest; }, { once: true });
+  });
+
+  await generate.press('Enter');
+  await expect(verdict).toHaveText('—');
+  await expect(panel.locator('#lamport-grid-summary')).toContainText('No signature yet');
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-keygen-check')));
+  await expect(panel.locator('#lamport-key-state')).toContainText('Key generation could not finish');
+  await expect(generate).toBeEnabled();
+  await expect(generate).toBeFocused();
+  await expect(sign).toBeDisabled();
+  await expect(verify).toBeDisabled();
+  expect(errors).toEqual([]);
+
+  await page.evaluate(() => window.dispatchEvent(new Event('restore-keygen-check')));
+  await generate.press('Enter');
+  await expect(panel.locator('#lamport-key-state')).toContainText('Fresh key ready');
+  await expect(sign).toBeEnabled();
+  await expect(verify).toBeDisabled();
+  await expect(verdict).toHaveText('—');
+});
+
 test('nested family tabs expose relationships and support roving arrow navigation', async ({ page }) => {
   const overview = page.locator('.subview-tab[data-view="overview"]');
   await overview.focus();
