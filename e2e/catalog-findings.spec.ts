@@ -483,3 +483,16 @@ test('the keyboard handshake breakdown exposes exact current component sizes', a
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('shipping history distinguishes draft hybrid Kyber from standardized ML-KEM', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const shipping = page.locator('#section-impl');
+  await expect(shipping.getByRole('link', { name: 'X25519MLKEM768 for TLS on August 27, 2024' }))
+    .toHaveAttribute('href', /7fb4d3da5082225c7180267e9daad291887ce982$/);
+  await expect(shipping.getByRole('link', { name: 'Chrome 131' })).toBeVisible();
+  await expect(shipping).toContainText('earlier experimental X25519 and draft Kyber hybrid');
+  const scan = await new AxeBuilder({ page }).include('#section-impl')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

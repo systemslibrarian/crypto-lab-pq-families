@@ -1758,8 +1758,10 @@ function renderImplStatus(): HTMLElement {
       support, and the Falcon mark that rested on it has been removed. The stateful row carries a half-truth no
       single glyph can: of XMSS and LMS, OpenSSL implements only LMS, only <em>verification</em>
       (&ldquo;The OpenSSL providers only support LMS signature verification&rdquo;), and only in a build configured
-      with <code>enable-lms</code>, which is &ldquo;disabled by default at compile-time&rdquo;. BoringSSL has shipped
-      X25519+ML-KEM-768 hybrids since 2023. liboqs and the OQS provider are the most complete reference. For Java/.NET,
+      with <code>enable-lms</code>, which is &ldquo;disabled by default at compile-time&rdquo;. BoringSSL added
+      <a href="https://boringssl.googlesource.com/boringssl/+/7fb4d3da5082225c7180267e9daad291887ce982">X25519MLKEM768 for TLS on August 27, 2024</a>.
+      <a href="https://new.chromium.org/Home/chromium-security/quarterly-updates/#q4-2024">Chrome 131</a>
+      switched to hybrid ML-KEM after the earlier experimental X25519 and draft Kyber hybrid. liboqs and the OQS provider are the most complete reference. For Java/.NET,
       BouncyCastle has the broadest direct support. <a href="https://openquantumsafe.org" target="_blank" rel="noopener noreferrer">openquantumsafe.org</a>
       tracks current status with version numbers.
     </p>
