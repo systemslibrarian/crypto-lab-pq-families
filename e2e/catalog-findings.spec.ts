@@ -535,3 +535,17 @@ test('shipping history distinguishes draft hybrid Kyber from standardized ML-KEM
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('hash search costs and SLH-DSA parameter sizes have distinct scopes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#family-tab-hash').click();
+  await page.getByRole('tab', { name: 'Math', exact: true }).click();
+  const math = page.getByRole('tabpanel', { name: 'Math', exact: true }).locator('.math-block');
+  await expect(math).toBeVisible();
+  await expect(math).toContainText('ideal b-bit hash output');
+  await expect(math).toContainText('Signature security depends on the construction');
+  await expect(math).toContainText('SLH-DSA-128f in NIST Category 1 with n = 16 bytes and a separate 34-byte message digest');
+  const scan = await new AxeBuilder({ page }).include('.math-block')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

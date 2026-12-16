@@ -469,7 +469,7 @@ export const FAMILIES: Family[] = [
 			},
 		],
 		mathProblem:
-			'Let H: {0,1}^* → {0,1}^n be a cryptographic hash function. Hash-based signatures reduce existential unforgeability to one or more of:\n\n  • Preimage resistance: given y = H(x), find x.\n  • Second-preimage resistance: given x, find x′ ≠ x with H(x) = H(x′).\n  • Collision resistance (for some variants): find x ≠ x′ with H(x) = H(x′).\n\nClassical security is ~ 2^n (preimage) and ~ 2^(n/2) (collision). Grover gives quantum preimage at ~ 2^(n/2) and BHT collision at ~ 2^(n/3), motivating n ≥ 256.',
+			'Let H: {0,1}^* → {0,1}^b be a cryptographic hash function. A hash-based signature proof can rely on one or more of these properties:\n\n  • Preimage resistance: given y = H(x), find x.\n  • Second-preimage resistance: given x, find x′ ≠ x with H(x) = H(x′).\n  • Collision resistance (for some variants): find x ≠ x′ with H(x) = H(x′).\n\nFor an ideal b-bit hash output, generic classical search takes about 2^b queries for a preimage and 2^(b/2) for a collision. Quantum query counts are about 2^(b/2) for Grover preimage search and 2^(b/3) for BHT collision search. Signature security depends on the construction, the property used and the parameter set. FIPS 205 Table 2 places SLH-DSA-128f in NIST Category 1 with n = 16 bytes and a separate 34-byte message digest.',
 		reductionNote:
 			'Security proofs rely on hash-function properties rather than algebraic hardness assumptions. These mathematical guarantees do not establish resistance to implementation leakage. The tradeoffs include signature size and (for stateless variants) signing time.',
 		attacks: [
