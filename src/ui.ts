@@ -1597,6 +1597,7 @@ function renderISDCalc(): HTMLElement {
 	const kIn = section.querySelector('#isd-k') as HTMLInputElement;
 	const tIn = section.querySelector('#isd-t') as HTMLInputElement;
 	const adjustment = section.querySelector('.isd-adjustment')!;
+	const formatExponent = (value: number): string => value.toFixed(value < 1 ? 3 : 1);
 
 	function paint(): void {
 		const nk = state.n - state.k;
@@ -1610,17 +1611,22 @@ function renderISDCalc(): HTMLElement {
 		(section.querySelector('.isd-t-val') as HTMLElement).textContent = String(state.t);
 		const bits = log2Binom(state.n, state.t) - log2Binom(nk, state.t);
 		const valid = state.k < state.n && state.t <= nk && Number.isFinite(bits);
-		const bitsText = valid ? `${bits.toFixed(1)}` : '— (invalid)';
+		const bitsText = valid ? formatExponent(bits) : '— (invalid)';
 		(section.querySelector('.isd-bits') as HTMLElement).textContent = bitsText;
+		const groverExponent = formatExponent(bits / 2);
 		(section.querySelector('.isd-qbits') as HTMLElement).textContent = valid
-			? `≈ ${(bits / 2).toFixed(1)} (queries ≈ 2^${(bits / 2).toFixed(1)})`
+			? `≈ ${groverExponent} (queries ≈ 2^${groverExponent})`
 			: '—';
 
-		// Probability that the information set contains no errors is 2^-bits;
-		// expected trials is 2^bits. Render in human-friendly base-10 order of mag.
-		const log10 = bits * Math.log10(2);
-		const probText = valid ? `1 in 10^${log10.toFixed(1)}` : '—';
-		const trialsText = valid ? `≈ 10^${log10.toFixed(1)}` : '—';
+		// For fewer than ten expected trials, use the percentage and trial count
+		// directly so a rounded power of ten cannot imply certainty.
+		const log10Trials = bits * Math.log10(2);
+		const fewTrials = log10Trials < 1;
+		const probability = fewTrials ? `${(100 * 2 ** -bits).toFixed(2)}%` : `1 in 10^${formatExponent(log10Trials)}`;
+		const trials = fewTrials ? (2 ** bits).toLocaleString('en-US', { maximumFractionDigits: 3 })
+			: `10^${formatExponent(log10Trials)}`;
+		const probText = valid ? `≈ ${probability}` : '—';
+		const trialsText = valid ? `≈ ${trials}` : '—';
 		(section.querySelector('.isd-prob') as HTMLElement).textContent = probText;
 		(section.querySelector('.isd-trials') as HTMLElement).textContent = trialsText;
 

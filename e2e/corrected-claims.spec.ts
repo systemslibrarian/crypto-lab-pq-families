@@ -32,7 +32,7 @@ test('Prange succeeds on an information set that is free of errors', async ({ pa
   await panel.locator('#isd-t').fill('1');
   const probability = panel.locator('.rec-line').filter({ hasText: 'Probability the information set is error-free' });
   // A single error can occupy 500 positions. Exactly 100 lie outside the chosen set.
-  await expect(probability.locator('.isd-prob')).toHaveText('1 in 10^0.7');
+  await expect(probability.locator('.isd-prob')).toHaveText('≈ 20.00%');
   await expect(panel.locator('.isd-bits')).toHaveText('2.3');
   await expect(panel.locator('.isd-cat')).toHaveText('Category not assessed by this trial-count model');
 });

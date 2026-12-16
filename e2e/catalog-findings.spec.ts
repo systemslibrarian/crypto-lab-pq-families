@@ -422,6 +422,19 @@ test('Prange sliders expose the exact inputs used by the calculation', async ({ 
 });
 
 
+test('Prange displays probabilities near one without rounding them to certainty', async ({ page }) => {
+  await page.getByRole('slider', { name: 'Code length n' }).press('End');
+  await page.getByRole('slider', { name: 'Dimension k' }).press('Home');
+  await page.getByRole('slider', { name: 'Errors t' }).press('Home');
+
+  // With one error, exactly n − k of its n possible positions avoid the information set.
+  await expect(page.locator('.isd-prob')).toHaveText('≈ 97.56%');
+  await expect(page.locator('.isd-trials')).toHaveText('≈ 1.025');
+  await expect(page.locator('.isd-bits')).toHaveText('0.036');
+  await expect(page.locator('.isd-qbits')).toHaveText('≈ 0.018 (queries ≈ 2^0.018)');
+  await expect(page.locator('.isd-cat')).toHaveText('Category not assessed by this trial-count model');
+});
+
 test('the stack picker and takeaway distinguish status from family security', async ({ page }) => {
   const result = page.locator('#rec-result');
   await page.getByRole('radio', { name: /Algorithmic diversity/ }).click();
