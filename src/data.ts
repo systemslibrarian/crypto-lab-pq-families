@@ -1115,7 +1115,7 @@ export const GLOSSARY: GlossaryEntry[] = [
 	},
 	{
 		term: 'NTRU',
-		def: 'A 1996 lattice scheme by Hoffstein–Pipher–Silverman whose ring structure underpins Falcon. Public key is h = f^(-1) · g mod (x^n + 1, q) for small f, g; recovering (f, g) is a structured-lattice problem.',
+		def: 'The <a href="https://www.ntru.org/f/hps98.pdf#page=2">original NTRU encryption scheme</a> by Hoffstein, Pipher and Silverman uses cyclic multiplication with x<sup>N</sup> − 1, so x<sup>N</sup> = 1. The related <a href="https://falcon-sign.info/falcon.pdf#page=22">Falcon signature scheme</a> uses x<sup>n</sup> + 1, so x<sup>n</sup> = −1. Falcon’s public key is h = g/f in that polynomial ring modulo q.',
 	},
 	{
 		term: 'Goppa code / MDPC',

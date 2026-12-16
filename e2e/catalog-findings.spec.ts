@@ -63,6 +63,20 @@ test('family summaries, timeline, and recommendations scope their claims', async
     .toContainText('The size chart also includes research candidates, some with smaller signatures.');
 });
 
+test('the glossary distinguishes the original NTRU and Falcon polynomial moduli', async ({ page }) => {
+  const entry = page.locator('#section-glossary .glossary-item')
+    .filter({ has: page.getByText('NTRU', { exact: true }) });
+  await expect(entry).toContainText('uses cyclic multiplication with xN − 1, so xN = 1');
+  await expect(entry).toContainText('uses xn + 1, so xn = −1');
+  await expect(entry.getByRole('link', { name: 'original NTRU encryption scheme' }))
+    .toHaveAttribute('href', 'https://www.ntru.org/f/hps98.pdf#page=2');
+  await expect(entry.getByRole('link', { name: 'Falcon signature scheme' }))
+    .toHaveAttribute('href', 'https://falcon-sign.info/falcon.pdf#page=22');
+  const scan = await new AxeBuilder({ page }).include('#section-glossary')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the size chart exposes its metric and labels the padded Falcon output', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const tabs = page.getByRole('tablist', { name: 'Size metric' });
