@@ -1536,22 +1536,23 @@ function renderISDCalc(): HTMLElement {
     </div>
 
     <div class="isd-controls">
-      <label class="isd-slider">
-        <span class="hero-metric-label">Code length n</span>
+      <div class="isd-slider">
+        <label for="isd-n" class="hero-metric-label">Code length n</label>
         <input type="range" id="isd-n" min="500" max="8192" step="1" />
-        <span class="mono-inline isd-n-val"></span>
-      </label>
-      <label class="isd-slider">
-        <span class="hero-metric-label">Dimension k</span>
+        <span class="mono-inline isd-n-val" aria-hidden="true"></span>
+      </div>
+      <div class="isd-slider">
+        <label for="isd-k" class="hero-metric-label">Dimension k</label>
         <input type="range" id="isd-k" min="200" max="8000" step="1" />
-        <span class="mono-inline isd-k-val"></span>
-      </label>
-      <label class="isd-slider">
-        <span class="hero-metric-label">Errors t</span>
+        <span class="mono-inline isd-k-val" aria-hidden="true"></span>
+      </div>
+      <div class="isd-slider">
+        <label for="isd-t" class="hero-metric-label">Errors t</label>
         <input type="range" id="isd-t" min="1" max="200" step="1" />
-        <span class="mono-inline isd-t-val"></span>
-      </label>
+        <span class="mono-inline isd-t-val" aria-hidden="true"></span>
+      </div>
     </div>
+    <p class="isd-adjustment" role="status" aria-atomic="true"></p>
 
     <div class="isd-result">
       <div class="rec-line">
@@ -1595,6 +1596,7 @@ function renderISDCalc(): HTMLElement {
 	const nIn = section.querySelector('#isd-n') as HTMLInputElement;
 	const kIn = section.querySelector('#isd-k') as HTMLInputElement;
 	const tIn = section.querySelector('#isd-t') as HTMLInputElement;
+	const adjustment = section.querySelector('.isd-adjustment')!;
 
 	function paint(): void {
 		const nk = state.n - state.k;
@@ -1631,10 +1633,17 @@ function renderISDCalc(): HTMLElement {
 	function attach(input: HTMLInputElement, key: 'n' | 'k' | 't'): void {
 		input.addEventListener('input', () => {
 			state[key] = Math.max(1, Number(input.value));
-			// Enforce k < n and t ≤ n - k
-			if (state.k >= state.n) state.k = state.n - 1;
-			if (state.t > state.n - state.k) state.t = state.n - state.k;
+			const messages: string[] = [];
+			if (state.k >= state.n) {
+				state.k = state.n - 1;
+				messages.push(`Dimension k lowered to ${state.k} so k is less than n.`);
+			}
+			if (state.t > state.n - state.k) {
+				state.t = state.n - state.k;
+				messages.push(`Errors t lowered to ${state.t} to stay within n − k.`);
+			}
 			paint();
+			adjustment.textContent = messages.join(' ');
 		});
 	}
 	attach(nIn, 'n');
@@ -1650,6 +1659,7 @@ function renderISDCalc(): HTMLElement {
 		state.k = p.k;
 		state.t = p.t;
 		paint();
+		adjustment.textContent = '';
 	});
 
 	paint();
