@@ -495,6 +495,10 @@ test('the keyboard handshake breakdown exposes exact current component sizes', a
   await page.setViewportSize({ width: 320, height: 790 });
   const calc = page.locator('#section-handshake');
   await calc.getByText('How the segments break down', { exact: true }).press('Enter');
+  await expect(calc).toContainText('the selected signature scheme supplies the sizes of all certificate public keys, all certificate signatures and the transcript signature');
+  await expect(calc).toContainText('The two roles can use different signature algorithms.');
+  await expect(calc.getByRole('link', { name: 'RFC 9846 §4.5.2, CertificateVerify' }))
+    .toHaveAttribute('href', 'https://www.rfc-editor.org/rfc/rfc9846.html#section-4.5.2');
   const table = calc.getByRole('table', { name: 'Current component sizes in bytes' });
   const row = (label: string) => table.getByRole('row').filter({
     has: page.getByRole('rowheader', { name: label, exact: true }),

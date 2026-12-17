@@ -676,7 +676,8 @@ function renderHandshakeCalculator(): HTMLElement {
         </p>
           <details class="inline-details"><summary>How the segments break down</summary>
             <p><em>Client key share</em> + <em>server key share</em> + <em>server cert public key</em> + <em>cert chain signature</em> + <em>transcript signature</em>. The chain-depth control adds intermediate certs (pk + sig each).</p>
-            <p>The classical model counts two 32-byte X25519 shares, a 64-byte P-256 public coordinate pair, and two 64-byte ECDSA scalar pairs. With no intermediate certificates, that is 256 raw bytes. Real TLS uses encoded keys and DER-encoded ECDSA signatures, whose lengths can vary. <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.3">TLS 1.3 CertificateVerify</a>.</p>
+            <p>For this estimate, the selected signature scheme supplies the sizes of all certificate public keys, all certificate signatures and the transcript signature. In TLS, an issuer signs each certificate in the chain. The endpoint signs the handshake transcript with the private key corresponding to its leaf certificate. The two roles can use different signature algorithms. See <a href="https://www.rfc-editor.org/rfc/rfc9846.html#section-4.5.2">RFC 9846 §4.5.2, CertificateVerify</a>.</p>
+            <p>The classical model counts two 32-byte X25519 shares, a 64-byte P-256 public coordinate pair, and two 64-byte ECDSA scalar pairs. With no intermediate certificates, that is 256 raw bytes. Real TLS uses encoded keys and DER-encoded ECDSA signatures, whose lengths can vary.</p>
             <table class="hs-breakdown">
               <caption>Current component sizes in bytes</caption>
               <thead><tr><th scope="col">Component</th><th scope="col">Selected</th><th scope="col">Classical</th></tr></thead>
