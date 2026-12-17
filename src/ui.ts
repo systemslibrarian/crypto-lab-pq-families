@@ -298,7 +298,7 @@ function renderExplorer(): HTMLElement {
           </div>
           <p class="panel-copy"><strong>${s.standard}</strong> \u00b7 ${s.kind}</p>
           <div class="math-summary-grid math-summary-grid--three">
-            <div><p class="hero-metric-label">Public key</p><p class="mono-inline">${formatBytes(s.pubKey)}</p></div>
+            <div><p class="hero-metric-label">Public key</p><p class="mono-inline">${formatBytes(s.pubKey)}</p>${s.pubKeyNote ? `<p class="panel-bench">${s.pubKeyNote}</p>` : ''}</div>
             <div><p class="hero-metric-label">Secret key</p><p class="mono-inline">${formatBytes(s.secretKey)}</p></div>
             <div><p class="hero-metric-label">${s.outputLabel}</p><p class="mono-inline">${formatBytes(s.output)}</p>${s.outputNote ? `<p class="panel-bench">${s.outputNote}</p>` : ''}</div>
           </div>
@@ -552,7 +552,8 @@ function renderSizeChart(): HTMLElement {
 				const sublabel =
 					metric === 'output' ? `${r.family} \u00b7 ${r.outputLabel}` : `${r.family} \u00b7 ${r.kind}`;
 				const isPinned = pins.has(r.name);
-				const encoding = metric === 'output' && r.outputNote ? ' · padded encoding' : '';
+				const encoding = metric === 'output' && r.outputNote ? ' · padded encoding'
+					: metric === 'pubKey' && r.pubKeyNote ? ' · root and seed only' : '';
 				return `
       <div class="size-row ${isPinned ? 'size-row--pinned' : ''}">
         <div class="size-label">
@@ -940,7 +941,18 @@ function renderHandshakeCalculator(): HTMLElement {
 			kem.maturity === 'broken' || sig.maturity === 'broken'
 				? `<strong class="hs-note-warn">\u26a0 One of these schemes is broken \u2014 shown for comparison only.</strong> `
 				: '';
-		noteHost.innerHTML = `${brokenWarn}The selected cryptographic components total <strong>${pqcTotal.toLocaleString()} B</strong> \u2014 about <strong>${ratioText}\u00d7</strong> the classical baseline (<strong>${classical.toLocaleString()} B</strong>).${state.hybrid ? ' This estimate adds both X25519 shares and the modeled ECDSA certificate and transcript components. <a href="https://www.rfc-editor.org/rfc/rfc10024.html#section-4">X25519MLKEM768</a> specifies the hybrid key exchange. TLS negotiates its authentication algorithms separately. Preserving security when one component fails requires a robust combiner, authenticated binding and downgrade resistance.' : ''}`;
+		const signatureEncoding = sig.outputNote
+			? ` Each ${sig.name} signature is counted in its ${sig.output}-byte padded encoding. Compressed signatures vary in length.`
+			: '';
+		const publicKeyScope = sig.pubKeyNote ? ` ${sig.pubKeyNote}` : '';
+		const hybridKem = kem.name === 'ML-KEM-768 (Kyber)'
+			? ' <a href="https://www.rfc-editor.org/rfc/rfc10024.html#section-4">X25519MLKEM768</a> specifies this pair for key exchange. TLS negotiates its authentication algorithms separately.'
+			: ' This combination is a size comparison. RFC 10024 assigns named TLS groups to specific key-exchange pairs.';
+		const hybridScope = state.hybrid
+			? ' This estimate adds both X25519 shares and the modeled ECDSA certificate and transcript components.' + hybridKem +
+				' Preserving security when one component fails requires a robust combiner, authenticated binding and downgrade resistance.'
+			: '';
+		noteHost.innerHTML = `${brokenWarn}The selected cryptographic components total <strong>${pqcTotal.toLocaleString()} B</strong> \u2014 about <strong>${ratioText}\u00d7</strong> the classical baseline (<strong>${classical.toLocaleString()} B</strong>).${signatureEncoding}${publicKeyScope}${hybridScope}`;
 
 		paintBrokenPanel([
 			{ role: 'KEM', family: kemPick.family, scheme: kem },

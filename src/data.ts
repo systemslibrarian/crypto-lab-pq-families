@@ -17,6 +17,7 @@ export interface Scheme {
 	standard: string; // FIPS / draft / status label
 	kind: 'KEM' | 'Signature';
 	pubKey: number; // bytes
+	pubKeyNote?: string; // scope when a count excludes fields in the specified key encoding
 	secretKey: number; // bytes
 	output: number; // ciphertext (KEM) or signature (Sig) bytes
 	outputLabel: 'ciphertext' | 'signature';
@@ -458,6 +459,7 @@ export const FAMILIES: Family[] = [
 				standard: 'RFC 8391',
 				kind: 'Signature',
 				pubKey: 64,
+				pubKeyNote: 'The 64-byte XMSS key counts the root and seed. RFC 8391 adds a 4-byte parameter-set identifier, giving 68 bytes.',
 				secretKey: 132,
 				output: 2500,
 				outputLabel: 'signature',
