@@ -72,6 +72,10 @@ test('the glossary distinguishes the original NTRU and Falcon polynomial moduli'
     .toHaveAttribute('href', 'https://www.ntru.org/f/hps98.pdf#page=2');
   await expect(entry.getByRole('link', { name: 'Falcon signature scheme' }))
     .toHaveAttribute('href', 'https://falcon-sign.info/falcon.pdf#page=22');
+  const kem = page.locator('#section-glossary .glossary-item')
+    .filter({ hasText: 'KEM (Key Encapsulation Mechanism)' });
+  await expect(kem).toContainText('uses its private decapsulation key and that ciphertext');
+  await expect(kem).toContainText('can combine a KEM secret with an ephemeral Diffie–Hellman secret');
   const scan = await new AxeBuilder({ page }).include('#section-glossary')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);

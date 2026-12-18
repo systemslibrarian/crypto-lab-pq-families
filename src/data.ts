@@ -1101,7 +1101,7 @@ export interface GlossaryEntry {
 export const GLOSSARY: GlossaryEntry[] = [
 	{
 		term: 'KEM (Key Encapsulation Mechanism)',
-		def: 'A public-key primitive whose API is (encapsulate, decapsulate): the sender produces a random shared secret + ciphertext, the receiver recovers the secret from the ciphertext. Standard replacement for "public-key encryption of a session key" in TLS.',
+		def: 'The sender uses an encapsulation key to produce a shared secret and a ciphertext. In an honest exchange, the receiver uses its private decapsulation key and that ciphertext to derive the same secret. TLS 1.3 hybrid key exchange groups can combine a KEM secret with an ephemeral Diffie–Hellman secret.',
 	},
 	{
 		term: 'IND-CCA2',
