@@ -130,6 +130,25 @@ test('lattice keyboard movement distinguishes 45-degree and orthogonal bases', a
   expect(scan.violations).toEqual([]);
 });
 
+test('lattice endpoints describe their current coordinates and announce the changed result', async ({ page }) => {
+  const panel = page.locator('#section-lattice');
+  await panel.getByRole('button', { name: 'Orthogonal basis' }).press('Enter');
+  const first = panel.getByRole('button', { name: 'Basis vector b1 endpoint' });
+  const second = panel.getByRole('button', { name: 'Basis vector b2 endpoint' });
+  const result = panel.getByRole('status');
+  await expect(first).toHaveAccessibleDescription(/\(3\.00, 0\.00\).*arrow keys/);
+  await expect(second).toHaveAccessibleDescription(/\(0\.00, 2\.00\).*arrow keys/);
+  await expect(result).toContainText('‖·‖ = 2.000');
+  await second.press('Shift+ArrowDown');
+  await expect(second).toBeFocused();
+  await expect(second).toHaveAccessibleDescription(/\(0\.00, 1\.00\).*arrow keys/);
+  await expect(result).toContainText('‖·‖ = 1.000');
+  await second.press('Shift+ArrowDown');
+  await expect(second).toHaveAccessibleDescription(/\(0\.00, 0\.00\).*arrow keys/);
+  await expect(result).toContainText('Rank-one lattice');
+  await expect(result).not.toContainText('‖·‖');
+});
+
 test('lattice reduction names the length of the vector it subtracts from after a swap', async ({ page }) => {
   const panel = page.locator('#section-lattice');
   await panel.locator('[data-lat-preset="orthogonal"]').click();

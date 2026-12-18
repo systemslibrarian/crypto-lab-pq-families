@@ -1169,14 +1169,14 @@ function renderLatticeViz(): HTMLElement {
         <line class="lat-short" stroke="var(--accent-3)" stroke-width="3" marker-end="url(#lat-arrow-s)" />
         <line class="lat-b1" stroke="var(--accent)" stroke-width="3" marker-end="url(#lat-arrow-1)" />
         <line class="lat-b2" stroke="var(--accent-2)" stroke-width="3" marker-end="url(#lat-arrow-2)" />
-        <circle class="lat-handle lat-handle--b1" r="9" fill="var(--accent)" tabindex="0" role="button" aria-label="Basis vector b1 endpoint" aria-describedby="lat-keyboard-help" />
-        <circle class="lat-handle lat-handle--b2" r="9" fill="var(--accent-2)" tabindex="0" role="button" aria-label="Basis vector b2 endpoint" aria-describedby="lat-keyboard-help" />
+        <circle class="lat-handle lat-handle--b1" r="9" fill="var(--accent)" tabindex="0" role="button" aria-label="Basis vector b1 endpoint" aria-describedby="lat-b1-value lat-keyboard-help" />
+        <circle class="lat-handle lat-handle--b2" r="9" fill="var(--accent-2)" tabindex="0" role="button" aria-label="Basis vector b2 endpoint" aria-describedby="lat-b2-value lat-keyboard-help" />
       </svg>
 
       <div class="lat-readout">
-        <div class="lat-line"><span class="legend-dot" style="background:var(--accent)"></span><span><strong>b₁</strong> = <span class="mono-inline lat-b1-text"></span></span></div>
-        <div class="lat-line"><span class="legend-dot" style="background:var(--accent-2)"></span><span><strong>b₂</strong> = <span class="mono-inline lat-b2-text"></span></span></div>
-        <div class="lat-line"><span class="legend-dot" style="background:var(--accent-3)"></span><span><strong>shortest</strong> = <span class="mono-inline lat-short-text"></span></span></div>
+        <div class="lat-line"><span class="legend-dot" style="background:var(--accent)"></span><span><strong>b₁</strong> = <span class="mono-inline lat-b1-text" id="lat-b1-value"></span></span></div>
+        <div class="lat-line"><span class="legend-dot" style="background:var(--accent-2)"></span><span><strong>b₂</strong> = <span class="mono-inline lat-b2-text" id="lat-b2-value"></span></span></div>
+        <div class="lat-line"><span class="legend-dot" style="background:var(--accent-3)"></span><span><strong>shortest</strong> = <span class="mono-inline lat-short-text" role="status" aria-label="Shortest vector" aria-atomic="true"></span></span></div>
         <div class="lat-line lat-line--meta">
           <span>‖b₁‖ · ‖b₂‖ = <span class="mono-inline lat-prod"></span></span>
           <span>Basis area |det| = <span class="mono-inline lat-det"></span></span>
@@ -1194,7 +1194,7 @@ function renderLatticeViz(): HTMLElement {
         <div class="lat-trace">
           <p class="hero-metric-label" id="lat-trace-title">Reduction trace</p>
           <ol class="lat-steps" id="lat-steps" aria-labelledby="lat-trace-title"></ol>
-          <p class="lat-trace-empty" id="lat-trace-empty">No steps yet. Order the pair by length, then round the projection ⟨b₁,b₂⟩/⟨b₁,b₁⟩ to find how many copies of b₁ to subtract from b₂. When the projection has magnitude at most ½, choose μ = 0. At exactly ±½, subtracting would leave the length unchanged. This is a reduced basis, and b₁ is a shortest vector in the full-rank 2D lattice.</p>
+          <p class="lat-trace-empty" id="lat-trace-empty">No steps yet. Order the pair by length, then round the projection ⟨b₁,b₂⟩/⟨b₁,b₁⟩ to find how many copies of b₁ to subtract from b₂. When the projection has magnitude at most ½, choose μ = 0. At exactly ±½, subtracting would leave the length unchanged. At that fixed point, b₁ is a shortest vector in the full-rank 2D lattice.</p>
         </div>
         <p class="lat-note">Basis reduction can produce shorter, less skewed vectors for the same lattice. An orthogonality defect near 1 measures how close the vectors are to forming right angles. Some lattice cryptosystems use a secret short basis as a trapdoor. ML-KEM uses noisy module equations (Module Learning with Errors). This 2D demo shows basis reduction and how an integer change of basis preserves the lattice.</p>
       </div>
@@ -1362,11 +1362,13 @@ function renderLatticeViz(): HTMLElement {
 			'rank-one': 'Rank-one lattice — outside this full-rank 2D reducer',
 			'near-parallel': 'Nearly parallel — determinant too small for numerical reduction',
 		};
-		(section.querySelector('.lat-short-text') as HTMLElement).textContent = s
+		const shortestReadout = section.querySelector('.lat-short-text') as HTMLElement;
+		const shortestText = s
 			? `${s.a}·b₁ + ${s.b}·b₂ = (${s.x.toFixed(2)}, ${s.y.toFixed(2)}) · ‖·‖ = ${norm(s).toFixed(3)}`
 			: limit === 'rank-zero'
 				? 'No nonzero vector exists'
 				: `Shortest vector not computed${limit ? `: ${limitLabels[limit]}` : ''}`;
+		if (shortestReadout.textContent !== shortestText) shortestReadout.textContent = shortestText;
 		(section.querySelector('.lat-prod') as HTMLElement).textContent = (norm(b1) * norm(b2)).toFixed(3);
 		const det = determinant();
 		(section.querySelector('.lat-det') as HTMLElement).textContent = det.toFixed(3);
