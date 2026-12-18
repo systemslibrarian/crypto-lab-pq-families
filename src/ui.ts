@@ -2306,7 +2306,7 @@ interface Recommendation {
 
 const NEEDS: { id: Need; label: string; description: string }[] = [
 	{ id: 'both', label: 'Both', description: 'KEM + signature (TLS-style stack)' },
-	{ id: 'kem', label: 'KEM only', description: 'Just key exchange / encryption' },
+	{ id: 'kem', label: 'KEM only', description: 'Just key establishment' },
 	{ id: 'sig', label: 'Signature only', description: 'Just digital signatures' },
 ];
 
@@ -2316,6 +2316,9 @@ const PRIORITIES: { id: Priority; label: string; description: string }[] = [
 	{ id: 'output', label: 'Compact output', description: 'Compare ciphertext or signature sizes' },
 	{ id: 'pk', label: 'Compact public key', description: 'Compare public-key sizes' },
 ];
+
+// FIPS 205 §11, Table 2 specifies these sizes for both SHA2 and SHAKE.
+const slhDsa128Tradeoff = 'The selected 128f profile targets faster signing and has 17,088-byte signatures. The smaller-signature 128s uses the same 32-byte public-key size and 7,856-byte signatures.';
 
 const RECOMMENDATIONS: Record<string, Recommendation> = {
 	'both:primary': {
@@ -2329,7 +2332,7 @@ const RECOMMENDATIONS: Record<string, Recommendation> = {
 		sig: 'SLH-DSA-128f (SPHINCS+)',
 		hybrid: true,
 		rationale: 'This comparison combines the code-based HQC candidate selected by NIST in 2025 with the hash-based SLH-DSA standard (FIPS 205). They use different assumptions from lattice-based schemes. HQC is still awaiting a published NIST standard.',
-		caveat: 'SLH-DSA signatures are 17 KB and signing is slow — a deliberate cost of choosing a hash-only assumption.',
+		caveat: slhDsa128Tradeoff,
 	},
 	'both:output': {
 		kem: 'ML-KEM-768 (Kyber)',
@@ -2343,7 +2346,7 @@ const RECOMMENDATIONS: Record<string, Recommendation> = {
 		sig: 'SLH-DSA-128f (SPHINCS+)',
 		hybrid: false,
 		rationale: 'SLH-DSA-128f has a 32-byte public key and ML-KEM-768 has a 1,184-byte encapsulation key. These are the raw sizes before protocol encoding.',
-		caveat: 'You trade pk size for a 17 KB signature.',
+		caveat: slhDsa128Tradeoff,
 	},
 	'kem:primary': {
 		kem: 'ML-KEM-768 (Kyber)',
@@ -2375,7 +2378,7 @@ const RECOMMENDATIONS: Record<string, Recommendation> = {
 		sig: 'SLH-DSA-128f (SPHINCS+)',
 		hybrid: true,
 		rationale: 'Hash-based, stateless, minimal cryptographic assumptions. The conservative signature backup.',
-		caveat: 'Signatures are 17 KB and signing is slow.',
+		caveat: slhDsa128Tradeoff,
 	},
 	'sig:output': {
 		sig: 'Falcon-512',
@@ -2386,8 +2389,8 @@ const RECOMMENDATIONS: Record<string, Recommendation> = {
 	'sig:pk': {
 		sig: 'SLH-DSA-128f (SPHINCS+)',
 		hybrid: false,
-		rationale: 'SLH-DSA public keys are only 32 B — the smallest of any standardised PQC signature.',
-		caveat: 'Comes with 17 KB signatures.',
+		rationale: 'SLH-DSA-128f uses a 32-byte public key, the raw size for its FIPS 205 parameter set.',
+		caveat: slhDsa128Tradeoff,
 	},
 };
 

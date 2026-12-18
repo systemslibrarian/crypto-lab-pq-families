@@ -383,6 +383,27 @@ test('the stack picker keeps keyboard position and separates compact examples fr
   await expect(page.locator('[data-scheme="Classic McEliece 348864"]')).toContainText('ISO/IEC 18033-2 Amendment 2');
 });
 
+test('the stack picker distinguishes the selected SLH-DSA parameter set from the family', async ({ page }) => {
+  const picker = page.locator('#section-recommend');
+  const need = picker.getByRole('radiogroup', { name: 'What do you need?' });
+  const priority = picker.getByRole('radiogroup', { name: 'What matters most?' });
+  const result = picker.locator('#rec-result');
+
+  await expect(need.getByRole('radio', { name: /^KEM only/ })).toContainText('Just key establishment');
+
+  for (const role of [/^Both/, /^Signature only/]) {
+    await need.getByRole('radio', { name: role }).click();
+    for (const preference of [/^Algorithmic diversity/, /^Compact public key/]) {
+      const option = priority.getByRole('radio', { name: preference });
+      await option.press('Space');
+      await expect(option).toBeFocused();
+      await expect(result).toContainText('SLH-DSA-128f (SPHINCS+)');
+      await expect(result.locator('.rec-caveat')).toContainText('17,088-byte signatures');
+      await expect(result.locator('.rec-caveat')).toContainText('128s uses the same 32-byte public-key size and 7,856-byte signatures');
+    }
+  }
+});
+
 test('the stack picker moves keyboard focus into the calculator with the chosen components', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
