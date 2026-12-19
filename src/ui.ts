@@ -407,10 +407,10 @@ function renderExplorer(): HTMLElement {
         <button type="button" role="tab" id="${subviewId('attacks')}-tab" aria-controls="${subviewId('attacks')}-panel" class="subview-tab" data-view="attacks">Attacks</button>
         <button type="button" role="tab" id="${subviewId('sources')}-tab" aria-controls="${subviewId('sources')}-panel" class="subview-tab" data-view="sources">Sources</button>
       </div>
-      <div class="subview-panel" id="${subviewId('overview')}-panel" role="tabpanel" aria-labelledby="${subviewId('overview')}-tab" data-pane="overview">${overviewHtml}</div>
-      <div class="subview-panel" id="${subviewId('math')}-panel" role="tabpanel" aria-labelledby="${subviewId('math')}-tab" data-pane="math" hidden>${mathHtml}</div>
-      <div class="subview-panel" id="${subviewId('attacks')}-panel" role="tabpanel" aria-labelledby="${subviewId('attacks')}-tab" data-pane="attacks" hidden>${attacksHtmlPanel}</div>
-      <div class="subview-panel" id="${subviewId('sources')}-panel" role="tabpanel" aria-labelledby="${subviewId('sources')}-tab" data-pane="sources" hidden>${refsHtmlPanel}</div>
+      <div class="subview-panel" id="${subviewId('overview')}-panel" role="tabpanel" tabindex="0" aria-labelledby="${subviewId('overview')}-tab" data-pane="overview">${overviewHtml}</div>
+      <div class="subview-panel" id="${subviewId('math')}-panel" role="tabpanel" tabindex="0" aria-labelledby="${subviewId('math')}-tab" data-pane="math" hidden>${mathHtml}</div>
+      <div class="subview-panel" id="${subviewId('attacks')}-panel" role="tabpanel" tabindex="0" aria-labelledby="${subviewId('attacks')}-tab" data-pane="attacks" hidden>${attacksHtmlPanel}</div>
+      <div class="subview-panel" id="${subviewId('sources')}-panel" role="tabpanel" tabindex="0" aria-labelledby="${subviewId('sources')}-tab" data-pane="sources" hidden>${refsHtmlPanel}</div>
     `;
 
 		updatePinCards();

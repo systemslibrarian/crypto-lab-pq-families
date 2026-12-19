@@ -306,7 +306,11 @@ test('ordinary Lamport key generation clears old evidence and allows retry after
 test('nested family tabs expose relationships and support roving arrow navigation', async ({ page }) => {
   const overview = page.locator('.subview-tab[data-view="overview"]');
   await overview.focus();
-  await overview.press('ArrowRight');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#family-lattice-overview-panel')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(overview).toBeFocused();
+  await page.keyboard.press('ArrowRight');
 
   const math = page.locator('.subview-tab[data-view="math"]');
   await expect(math).toBeFocused();
@@ -315,7 +319,11 @@ test('nested family tabs expose relationships and support roving arrow navigatio
   const panelId = await math.getAttribute('aria-controls');
   expect(panelId).toBeTruthy();
   await expect(page.locator(`#${panelId}`)).toBeVisible();
-  await expect(page.locator(`#${panelId}`)).toHaveAttribute('aria-labelledby', await math.getAttribute('id') ?? '');
+  const mathPanel = page.locator(`#${panelId}`);
+  await expect(mathPanel).toHaveAttribute('aria-labelledby', await math.getAttribute('id') ?? '');
+  await page.keyboard.press('Tab');
+  await expect(mathPanel).toBeFocused();
+  await expect(page.locator('#family-lattice-overview-panel')).toBeHidden();
 });
 
 test('handshake radio groups move selection and retain focus through rerender', async ({ page }) => {
