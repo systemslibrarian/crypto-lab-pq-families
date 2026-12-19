@@ -2732,27 +2732,43 @@ function wireCopyLink(shell: HTMLElement): void {
 	const button = shell.querySelector<HTMLButtonElement>('#copy-link');
 	if (!button) return;
 	const original = button.innerHTML;
+	let busy = false;
+	let resetTimer: ReturnType<typeof setTimeout> | undefined;
+
+	const show = (text: string, label = text): void => {
+		button.textContent = text;
+		button.setAttribute('aria-label', label);
+	};
+
 	button.addEventListener('click', async () => {
+		if (busy) return;
+		const url = window.location.href;
+		busy = true;
+		clearTimeout(resetTimer);
+		button.classList.remove('is-copied', 'is-failed');
+		button.setAttribute('aria-disabled', 'true');
+		show('Copying link');
+
 		try {
-			await navigator.clipboard.writeText(window.location.href);
-			// The words and the name move together, and the tick is drawn from
-			// CSS. axe 4.14 compares the accessible name against everything a
-			// SIGHTED user sees (label-content-name-mismatch, WCAG 2.5.3) while
-			// excluding aria-hidden content from the NAME, so an aria-hidden
-			// glyph inside the button can never be matched by any label.
-			button.textContent = 'Copied';
-			button.setAttribute('aria-label', 'Copied: the link to this view');
-			button.classList.add('is-copied');
+			await navigator.clipboard.writeText(url);
+			if (window.location.href === url) {
+				show('Copied', 'Copied: the link to this view');
+				button.classList.add('is-copied');
+			} else {
+				show('Earlier view copied');
+			}
 		} catch {
-			button.textContent = 'Copy failed';
-			button.setAttribute('aria-label', 'Copy failed');
+			show('Copy failed');
 			button.classList.add('is-failed');
+		} finally {
+			busy = false;
+			button.removeAttribute('aria-disabled');
 		}
-		setTimeout(() => {
+
+		resetTimer = setTimeout(() => {
 			button.innerHTML = original;
 			button.setAttribute('aria-label', 'Copy link to this view');
-			button.classList.remove('is-copied');
-			button.classList.remove('is-failed');
+			button.classList.remove('is-copied', 'is-failed');
 		}, 1600);
 	});
 }

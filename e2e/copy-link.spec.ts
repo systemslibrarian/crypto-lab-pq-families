@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test.use({ reducedMotion: 'reduce' });
@@ -60,4 +61,43 @@ test('clipboard denial shows failure and restores the usable control', async ({ 
   await expect(copy).not.toHaveClass(/is-copied/);
   await expect(copy).toContainText('Copy link');
   await expect(copy).toBeEnabled();
+});
+
+test('a pending copy identifies the original view after a family change', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./#family=lattice');
+  await page.evaluate(() => {
+    const state = window as Window & { requests: { url: string, complete: () => void }[] };
+    state.requests = [];
+    Object.defineProperty(navigator.clipboard, 'writeText', {
+      value: (url: string) => new Promise<void>(complete => state.requests.push({ url, complete })),
+    });
+  });
+  const copy = page.locator('#copy-link');
+  await copy.press('Enter');
+  await expect(copy).toHaveAccessibleName('Copying link');
+  await page.locator('#family-tab-code').click();
+  await copy.press('Enter');
+  const pending = await page.evaluate(() => {
+    const state = window as Window & { requests: { url: string, complete: () => void }[] };
+    const urls = state.requests.map(request => request.url);
+    state.requests[0].complete();
+    return urls;
+  });
+  expect(pending).toHaveLength(1);
+  expect(pending[0]).toMatch(/family=lattice/);
+  await expect(copy).toHaveAccessibleName('Earlier view copied');
+  await expect(copy).not.toHaveClass(/is-copied/);
+  await expect(copy).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('#copy-link')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+  await copy.press('Enter');
+  const current = await page.evaluate(() => {
+    const state = window as Window & { requests: { url: string, complete: () => void }[] };
+    state.requests[1].complete();
+    return state.requests[1].url;
+  });
+  expect(current).toBe(page.url());
+  await expect(copy).toHaveAccessibleName('Copied: the link to this view');
 });
