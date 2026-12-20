@@ -238,9 +238,10 @@ function renderHero(): HTMLElement {
       <p class="cl-hero-sub">Lattice \u00b7 Code \u00b7 Hash \u00b7 Multivariate \u00b7 Isogeny \u00b7 NIST PQC</p>
       <p class="cl-hero-desc">Compare the five post-quantum families side by side \u2014 their hard problems, key and signature sizes, NIST status, and the tradeoffs that decided which won standardisation.</p>
       <div class="hero-actions">
-        <button id="copy-link" class="copy-link" type="button" aria-label="Copy link to this view">Copy link</button>
+        <button id="copy-link" class="copy-link" type="button" aria-label="Copy link to this view" aria-describedby="copy-link-scope">Copy link</button>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme">\u{1F319}</button>
       </div>
+      <p class="section-footnote" id="copy-link-scope">Links keep your selected family and pinned schemes. Handshake calculator settings start fresh.</p>
     </div>
     <aside class="cl-hero-why" aria-label="Why it matters">
       <span class="cl-hero-why-label">WHY IT MATTERS</span>
