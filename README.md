@@ -96,7 +96,7 @@ In the stack picker, the selected SLH-DSA-128f profile targets faster signing wi
 - **HQC selection (2025)** — NIST's choice of a code-based KEM as an algorithmically diverse backup to lattice-based ML-KEM.
 - **Hybrid TLS key exchange** — X25519MLKEM768 combines X25519 and ML-KEM-768. The goal is to protect the negotiated session secret while at least one component remains secure, under the combiner and TLS transcript assumptions. TLS authentication and implementation security still matter. See [RFC 9954 §6](https://www.rfc-editor.org/rfc/rfc9954.html#section-6) and [RFC 10024 §6](https://www.rfc-editor.org/rfc/rfc10024.html#section-6).
 - **liboqs / Open Quantum Safe** — the reference open-source library implementing schemes across these families for experimentation and integration.
-- **Harvest-now-decrypt-later mitigation** — organisations migrating long-lived secrets to PQC today, before large-scale quantum computers exist, because recorded ciphertext can be decrypted retroactively.
+- **Harvest-now-decrypt-later mitigation** — organisations migrating long-lived secrets to PQC today, because recorded traffic could remain sensitive until a quantum computer can break its key exchange. Quantum computers already exist, but no one has publicly demonstrated that capability at deployed key sizes.
 
 ## How to Run Locally
 
