@@ -244,7 +244,7 @@ function renderHero(): HTMLElement {
     </div>
     <aside class="cl-hero-why" aria-label="Why it matters">
       <span class="cl-hero-why-label">WHY IT MATTERS</span>
-      <p class="cl-hero-why-text">Quantum computers already exist. A sufficiently capable fault-tolerant quantum computer could use Shor\u2019s algorithm to break RSA and widely used elliptic-curve schemes such as ECDH and ECDSA. NIST hedges with several post-quantum approaches. Rainbow and SIKE were broken, while other schemes in their families remain under study.</p>
+      <p class="cl-hero-why-text">Quantum computers already exist. Fault tolerance controls errors. Q-Day would also require enough capacity and speed to break a public-key system such as RSA or ECDH at real key sizes. NIST hedges with several post-quantum approaches. Rainbow and SIKE were broken, while other schemes in their families remain under study.</p>
     </aside>
   `;
 	return hero;
