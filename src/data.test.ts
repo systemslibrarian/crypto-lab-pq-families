@@ -333,9 +333,17 @@ describe('figures agree with the prose beside them', () => {
 	});
 
 	it('HQC timeline records selection for standardization, not an issued standard', () => {
-		const hqc = TIMELINE.find((event) => event.title === 'HQC selected as second KEM')!;
+		const hqc = TIMELINE.find((event) => event.title === 'HQC selected for standardization')!;
 		expect(hqc.kind).toBe('milestone');
-		expect(hqc.body).toMatch(/chooses HQC/);
+		expect(hqc.body).toContain('March 11, 2025');
+		expect(hqc.body).toContain('An HQC standard is still in development.');
+	});
+
+	it('labels the issued 2024 FIPS by cryptographic role', () => {
+		const fips = TIMELINE.find((event) => event.title === 'FIPS 203 / 204 / 205 published')!;
+		expect(fips.kind).toBe('standard');
+		expect(fips.body).toContain('ML-KEM for key establishment (FIPS 203)');
+		expect(fips.body).toContain('ML-DSA and SLH-DSA for digital signatures (FIPS 204 and 205)');
 	});
 
 	it('keeps the measured Rainbow second-round attack separate from finalist history', () => {

@@ -997,13 +997,13 @@ export const TIMELINE: TimelineEvent[] = [
 		year: 2024,
 		title: 'FIPS 203 / 204 / 205 published',
 		kind: 'standard',
-		body: 'ML-KEM (Kyber), ML-DSA (Dilithium), and SLH-DSA (SPHINCS+) become US federal standards. Lattices take the primary slot; hash-based serves as the conservative backup.',
+		body: 'NIST publishes ML-KEM for key establishment (FIPS 203), plus ML-DSA and SLH-DSA for digital signatures (FIPS 204 and 205). ML-DSA is lattice-based and SLH-DSA is stateless and hash-based.',
 	},
 	{
 		year: 2025,
-		title: 'HQC selected as second KEM',
+		title: 'HQC selected for standardization',
 		kind: 'milestone',
-		body: 'NIST chooses HQC as a code-based backup to ML-KEM, securing algorithmic diversity in the KEM portfolio in case lattices are ever weakened.',
+		body: 'On March 11, 2025, NIST chooses HQC for standardization as a code-based alternative to ML-KEM. This milestone is a selection. An HQC standard is still in development.',
 	},
 	{
 		year: 2026,

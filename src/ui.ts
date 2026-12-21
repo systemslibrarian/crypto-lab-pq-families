@@ -1054,7 +1054,7 @@ function renderTimeline(): HTMLElement {
       <div>
         <p class="section-kicker">History</p>
         <h2>How We Got Here</h2>
-        <p class="section-footnote">From McEliece in 1978 to the FIPS standards of 2024. Two of the five families had their flagship scheme broken in a single year (2022) \u2014 a reminder that "post-quantum" is a moving target, not a finish line.</p>
+        <p class="section-footnote">A timeline of post-quantum research, standards and setbacks, beginning with McEliece in 1978. Two of the five families had their flagship scheme broken in a single year (2022) \u2014 a reminder that "post-quantum" is a moving target, not a finish line.</p>
       </div>
     </div>
     <ol class="timeline-rail">${events}</ol>

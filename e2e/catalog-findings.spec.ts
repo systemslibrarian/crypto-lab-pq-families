@@ -37,7 +37,7 @@ test('UOV medians, NIST category 4, and HQC selection status match their sources
   const scan = await new AxeBuilder({ page }).include('#info-panel').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 
-  const hqc = page.locator('.tl-event').filter({ hasText: 'HQC selected as second KEM' });
+  const hqc = page.locator('.tl-event').filter({ hasText: 'HQC selected for standardization' });
   await expect(hqc.locator('.tl-kind')).toHaveText('Milestone');
   await expect(hqc).toContainText('chooses HQC');
   await page.locator('#family-tab-code').click();
