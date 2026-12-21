@@ -165,8 +165,8 @@ function wireTablist(
 		tab.addEventListener('keydown', (e: KeyboardEvent) => {
 			const last = tabs.length - 1;
 			let next = -1;
-			if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = i === last ? 0 : i + 1;
-			else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = i === 0 ? last : i - 1;
+			if (e.key === 'ArrowRight') next = i === last ? 0 : i + 1;
+			else if (e.key === 'ArrowLeft') next = i === 0 ? last : i - 1;
 			else if (e.key === 'Home') next = 0;
 			else if (e.key === 'End') next = last;
 			if (next === -1) return;

@@ -310,6 +310,16 @@ test('nested family tabs expose relationships and support roving arrow navigatio
   await expect(page.locator('#family-lattice-overview-panel')).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(overview).toBeFocused();
+
+  const initialScroll = await page.evaluate(() => window.scrollY);
+  await page.keyboard.press('ArrowDown');
+  await expect(overview).toBeFocused();
+  await expect(overview).toHaveAttribute('aria-selected', 'true');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(initialScroll);
+  await page.keyboard.press('ArrowUp');
+  await expect(overview).toBeFocused();
+  await expect(overview).toHaveAttribute('aria-selected', 'true');
+
   await page.keyboard.press('ArrowRight');
 
   const math = page.locator('.subview-tab[data-view="math"]');
