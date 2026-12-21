@@ -1,0 +1,45 @@
+[
+  {
+    "label": "ML-KEM standard",
+    "citation": "National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. 2024.",
+    "doi": "10.6028/NIST.FIPS.203",
+    "catalogId": "CL11489",
+    "checkedUtc": "2026-12-21",
+    "note": "Defining standard for the key-encapsulation family discussed by the comparison."
+  },
+  {
+    "label": "ML-DSA standard",
+    "citation": "National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024.",
+    "doi": "10.6028/NIST.FIPS.204",
+    "catalogId": "CL11488",
+    "checkedUtc": "2026-12-21",
+    "note": "Defining standard for the lattice-based signature family discussed by the comparison."
+  },
+  {
+    "label": "SLH-DSA standard",
+    "citation": "National Institute of Standards and Technology (US). Stateless hash-based digital signature standard. 2024.",
+    "doi": "10.6028/NIST.FIPS.205",
+    "catalogId": "CL11486",
+    "checkedUtc": "2026-12-21",
+    "note": "Defining standard for the stateless hash-based signature family; the separate Lamport demonstration remains distinct."
+  },
+  {
+    "label": "Lamport one-time signatures",
+    "citation": "Leslie Lamport. Constructing Digital Signatures from a One Way Function. Technical report CSL-98, October 1979.",
+    "doi": null,
+    "catalogId": "CL18651",
+    "checkedUtc": "2026-12-21",
+    "officialSource": "https://www.microsoft.com/en-us/research/publication/constructing-digital-signatures-one-way-function/",
+    "linkLabel": "Author’s publication record",
+    "noDoiReason": "The catalog identifies the 1979 report with no DOI. The author’s record also mentions a 2010 publication; a DOI for that edition has not been verified. An unrelated 1993 Crossref title-search result is not used.",
+    "note": "Original report reference for the one-time-signature lesson; this citation identifies the 1979 edition."
+  },
+  {
+    "label": "SHA-256 primitive",
+    "citation": "National Institute of Standards and Technology (US). Secure hash standard. 2015.",
+    "doi": "10.6028/NIST.FIPS.180-4",
+    "catalogId": "CL18621",
+    "checkedUtc": "2026-12-21",
+    "note": "Hash-function standard for the SHA-256 operations used in the browser lesson."
+  }
+]

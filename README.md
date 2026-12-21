@@ -160,3 +160,17 @@ trial estimate with the security category unassessed, and the parallel preset is
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
 
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **ML-KEM standard.** National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). Defining standard for the key-encapsulation family discussed by the comparison.
+- **ML-DSA standard.** National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024. [doi:10.6028/NIST.FIPS.204](https://doi.org/10.6028/NIST.FIPS.204). Defining standard for the lattice-based signature family discussed by the comparison.
+- **SLH-DSA standard.** National Institute of Standards and Technology (US). Stateless hash-based digital signature standard. 2024. [doi:10.6028/NIST.FIPS.205](https://doi.org/10.6028/NIST.FIPS.205). Defining standard for the stateless hash-based signature family; the separate Lamport demonstration remains distinct.
+- **Lamport one-time signatures.** Leslie Lamport. Constructing Digital Signatures from a One Way Function. Technical report CSL-98, October 1979. [Author’s publication record](https://www.microsoft.com/en-us/research/publication/constructing-digital-signatures-one-way-function/). Original report reference for the one-time-signature lesson; this citation identifies the 1979 edition.
+- **SHA-256 primitive.** National Institute of Standards and Technology (US). Secure hash standard. 2015. [doi:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4). Hash-function standard for the SHA-256 operations used in the browser lesson.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
