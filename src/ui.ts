@@ -2042,14 +2042,18 @@ function renderLamportDemo(): HTMLElement {
 
 	async function doSign(): Promise<void> {
 		if (!kp || lastSig || genBtn.disabled) return;
+		const signHadFocus = document.activeElement === signBtn;
 		signBtn.disabled = true;
 		genBtn.disabled = true;
 		const msg = msgIn.value;
 		const t0 = performance.now();
 		const signed = await lamportSign(kp, msg).catch(() => null);
+		const continueFromSign = signHadFocus
+			&& (document.activeElement === document.body || document.activeElement === signBtn);
 		genBtn.disabled = false;
 		if (!signed) {
 			keyState.textContent = 'Signing failed. Generate a fresh keypair before trying again.';
+			if (continueFromSign) genBtn.focus();
 			return;
 		}
 		const { sig, digest } = signed;
@@ -2071,6 +2075,7 @@ function renderLamportDemo(): HTMLElement {
 		verifyBtn.disabled = false;
 		tamperBtn.disabled = false;
 		keyState.textContent = 'This classroom key has signed once. Generate a fresh keypair to sign another message.';
+		if (continueFromSign) verifyBtn.focus();
 	}
 
 	async function doVerify(msgOverride?: string): Promise<void> {

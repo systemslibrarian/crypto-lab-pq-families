@@ -43,6 +43,48 @@ test('the family statuses and HQC wire sizes match the visible scheme details', 
 });
 
 test.describe('Lamport one-time signature', () => {
+  test('ordinary Lamport keyboard signing moves focus to the available next action', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 850 });
+    await gotoLab(page);
+    const generate = page.getByRole('button', { name: 'Generate keypair', exact: true });
+    const sign = page.getByRole('button', { name: 'Sign', exact: true });
+    const verify = page.getByRole('button', { name: 'Verify', exact: true });
+    await generate.press('Enter');
+    await expect(sign).toBeEnabled();
+    await sign.press('Enter');
+    await expect(verify).toBeFocused();
+    await expect(sign).toBeDisabled();
+    await expect(page.locator('#lamport-sig')).toContainText('8,192 B');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#lamport-result')).toContainText('✓ valid');
+    const { violations } = await new AxeBuilder({ page }).include('.lamport-controls')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(violations).toEqual([]);
+  });
+
+  test('ordinary Lamport signing respects focus the learner moves while signing', async ({ page }) => {
+    await gotoLab(page);
+    await page.getByRole('button', { name: 'Generate keypair', exact: true }).press('Enter');
+    const sign = page.getByRole('button', { name: 'Sign', exact: true });
+    const message = page.getByRole('textbox', { name: 'Message', exact: true });
+    await expect(sign).toBeEnabled();
+    await page.evaluate(() => {
+      const digest = crypto.subtle.digest.bind(crypto.subtle);
+      crypto.subtle.digest = async (algorithm, data) => {
+        crypto.subtle.digest = digest;
+        await new Promise<void>(resolve =>
+          window.addEventListener('finish-classroom-sign', () => resolve(), { once: true }));
+        return digest(algorithm, data);
+      };
+    });
+    await sign.press('Enter');
+    await expect(sign).toBeDisabled();
+    await message.focus();
+    await page.evaluate(() => window.dispatchEvent(new Event('finish-classroom-sign')));
+    await expect(page.getByRole('button', { name: 'Verify', exact: true })).toBeEnabled();
+    await expect(message).toBeFocused();
+  });
+
   test('a real signature verifies and a tampered message does not', async ({ page }) => {
     await gotoLab(page);
 
