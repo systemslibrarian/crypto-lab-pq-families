@@ -83,7 +83,7 @@ export const FAMILIES: Family[] = [
 		maturity: 'standardized',
 		confidence: 95,
 		summary:
-			'The standardized schemes use lattice problems believed hard at their selected parameters, including against quantum attackers. These schemes offer fast operations and moderate key sizes. Both of NIST\u2019s primary picks \u2014 ML-KEM (Kyber) and ML-DSA (Dilithium) \u2014 are lattice schemes.',
+			'The standardized schemes use lattice problems believed hard at their selected parameters, including against quantum attackers. These schemes offer fast operations and moderate key sizes. Both of NIST\u2019s primary picks \u2014 ML-KEM and ML-DSA \u2014 are lattice schemes.',
 		strengths: [
 			'Balanced key, ciphertext, and signature sizes',
 			'Very fast key generation, encapsulation, and signing',
@@ -1153,7 +1153,7 @@ export const GLOSSARY: GlossaryEntry[] = [
 	},
 	{
 		term: 'NIST PQC rounds & FIPS 203/204/205',
-		def: 'NIST’s post-quantum standardisation ran four rounds (2016–2025). FIPS 203 = ML-KEM (Kyber). FIPS 204 = ML-DSA (Dilithium). FIPS 205 = SLH-DSA (SPHINCS+). Falcon is being standardised as FIPS 206 / FN-DSA; HQC was selected in 2025; additional signatures run in a separate on-ramp, whose Round 3 opened on 14 May 2026 when NIST advanced nine of its candidates (NIST IR 8610).',
+		def: 'NIST’s post-quantum standardisation ran four rounds (2016–2025). FIPS 203 specifies ML-KEM, derived from CRYSTALS-Kyber. FIPS 204 specifies ML-DSA, derived from CRYSTALS-Dilithium. FIPS 205 specifies SLH-DSA, derived from SPHINCS+. Use the FIPS specification for interoperability with the standardized scheme. Falcon is being standardised as FIPS 206 / FN-DSA; HQC was selected in 2025; additional signatures run in a separate on-ramp, whose Round 3 opened on 14 May 2026 when NIST advanced nine of its candidates (NIST IR 8610).',
 	},
 ];
 

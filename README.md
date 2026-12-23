@@ -92,7 +92,7 @@ In the stack picker, the selected SLH-DSA-128f profile targets faster signing wi
 
 ## Real-World Usage
 
-- **NIST FIPS 203 / 204 / 205** — the finalised standards for ML-KEM (Kyber), ML-DSA (Dilithium), and SLH-DSA (SPHINCS+), drawn from the lattice and hash-based families compared here.
+- **NIST FIPS 203 / 204 / 205** — the finalised standards for ML-KEM, ML-DSA, and SLH-DSA, respectively. NIST derived them from CRYSTALS-Kyber, CRYSTALS-Dilithium, and SPHINCS+. Use the FIPS specifications when checking conformance or interoperability. [NIST approval notice](https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved).
 - **HQC selection (2025)** — NIST's choice of a code-based KEM as an algorithmically diverse backup to lattice-based ML-KEM.
 - **Hybrid TLS key exchange** — X25519MLKEM768 combines X25519 and ML-KEM-768. The goal is to protect the negotiated session secret while at least one component remains secure, under the combiner and TLS transcript assumptions. TLS authentication and implementation security still matter. See [RFC 9954 §6](https://www.rfc-editor.org/rfc/rfc9954.html#section-6) and [RFC 10024 §6](https://www.rfc-editor.org/rfc/rfc10024.html#section-6).
 - **liboqs / Open Quantum Safe** — the reference open-source library implementing schemes across these families for experimentation and integration.
