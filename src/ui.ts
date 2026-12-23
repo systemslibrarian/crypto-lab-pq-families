@@ -2677,7 +2677,7 @@ export function mountApp(root: HTMLDivElement): void {
 	// WCAG 1.3.1 — everything between the hero and Further reading is the
 	// page's primary content, so it belongs in a main landmark.
 	const mainRegion = el('main');
-	mainRegion.append(renderStartHere(), renderExhibitStrip(), renderPinnedDrawer());
+	mainRegion.append(renderExhibitStrip(), renderStartHere(), renderPinnedDrawer());
 
 	for (const sec of SECTIONS) {
 		const node = sec.render();
