@@ -2692,7 +2692,7 @@ export function mountApp(root: HTMLDivElement): void {
 	wireScrollReveals(shell);
 	wireCopyLink(shell);
 	wireExhibitStrip(shell);
-	wireStartHereJumps(shell);
+	wireSectionJumps(shell);
 	wireAudience();
 	const requestedSection = readHashParams().get('section');
 	if (requestedSection && SECTIONS.some((section) => section.id === requestedSection)) {
@@ -2917,14 +2917,21 @@ function renderStartHere(): HTMLElement {
 	return strip;
 }
 
-function wireStartHereJumps(shell: HTMLElement): void {
-	shell.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach((a) => {
-		a.addEventListener('click', (e) => {
-			const id = a.dataset.jump!;
-			const target = document.getElementById(id);
+function wireSectionJumps(shell: HTMLElement): void {
+	// The hash belongs to share settings. Keep it while preserving the focus
+	// behavior of an ordinary section link for keyboard and AT activation.
+	shell.querySelectorAll<HTMLAnchorElement>('[data-jump], .exhibit-strip-item').forEach((link) => {
+		link.addEventListener('click', (event) => {
+			const target = document.getElementById(link.hash.slice(1));
 			if (!target) return;
-			e.preventDefault();
-			target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			event.preventDefault();
+			if (event.detail === 0) {
+				const destination = target.querySelector<HTMLElement>('h2') ?? target;
+				destination.tabIndex = -1;
+				destination.focus({ preventScroll: true });
+			}
+			const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			target.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'start' });
 		});
 	});
 }
@@ -2950,18 +2957,6 @@ function renderExhibitStrip(): HTMLElement {
 function wireExhibitStrip(shell: HTMLElement): void {
 	const links = Array.from(shell.querySelectorAll<HTMLAnchorElement>('.exhibit-strip-item'));
 	if (links.length === 0) return;
-
-	// The location hash carries the selected family and pinned schemes (see
-	// readHashParams), so a jump scrolls rather than following the anchor and
-	// overwriting it. Each section's scroll-margin-top clears the sticky bar.
-	links.forEach((a) => {
-		a.addEventListener('click', (e) => {
-			const target = document.getElementById(a.dataset.nav!);
-			if (!target) return;
-			e.preventDefault();
-			target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-		});
-	});
 
 	// Mark the section nearest the top of the viewport as current. Only an
 	// attribute changes here: nothing is scrolled and focus is never moved
