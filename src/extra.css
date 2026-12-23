@@ -796,6 +796,15 @@
 }
 
 /* hero actions (copy-link + theme toggle) */
+.copy-link-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .hero-actions {
   display: flex;
   flex-wrap: wrap;

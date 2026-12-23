@@ -242,6 +242,7 @@ function renderHero(): HTMLElement {
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme">\u{1F319}</button>
       </div>
       <p class="section-footnote" id="copy-link-scope">Links keep your selected family and pinned schemes. Handshake calculator settings start fresh.</p>
+      <span id="copy-link-status" class="copy-link-status" role="status" aria-atomic="true"></span>
     </div>
     <aside class="cl-hero-why" aria-label="Why it matters">
       <span class="cl-hero-why-label">WHY IT MATTERS</span>
@@ -2736,7 +2737,8 @@ function wireScrollReveals(shell: HTMLElement): void {
 
 function wireCopyLink(shell: HTMLElement): void {
 	const button = shell.querySelector<HTMLButtonElement>('#copy-link');
-	if (!button) return;
+	const status = shell.querySelector<HTMLElement>('#copy-link-status');
+	if (!button || !status) return;
 	const original = button.innerHTML;
 	let busy = false;
 	let resetTimer: ReturnType<typeof setTimeout> | undefined;
@@ -2744,6 +2746,7 @@ function wireCopyLink(shell: HTMLElement): void {
 	const show = (text: string, label = text): void => {
 		button.textContent = text;
 		button.setAttribute('aria-label', label);
+		status.textContent = label;
 	};
 
 	button.addEventListener('click', async () => {

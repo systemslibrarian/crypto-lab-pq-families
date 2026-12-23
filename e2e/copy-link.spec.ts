@@ -36,9 +36,13 @@ test('Copy Link keeps the current family deep link and supports keyboard activat
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('./#family=lattice');
   const copy = page.locator('#copy-link');
+  const status = page.locator('#copy-link-status[role="status"]');
+  await expect(status).toBeEmpty();
   await copy.focus();
   await page.keyboard.press('Enter');
   await expect(copy).toContainText('Copied');
+  await expect(status).toHaveText('Copied: the link to this view');
+  await expect(copy).toBeFocused();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
 
   await page.locator('#family-tab-code').click();
@@ -58,8 +62,11 @@ test('clipboard denial shows failure and restores the usable control', async ({ 
   const copy = page.locator('#copy-link');
   await copy.click();
   await expect(copy).toContainText('Copy failed');
+  const status = page.locator('#copy-link-status[role="status"]');
+  await expect(status).toHaveText('Copy failed');
   await expect(copy).not.toHaveClass(/is-copied/);
   await expect(copy).toContainText('Copy link');
+  await expect(status).toHaveText('Copy failed');
   await expect(copy).toBeEnabled();
 });
 
@@ -87,6 +94,7 @@ test('a pending copy identifies the original view after a family change', async 
   expect(pending).toHaveLength(1);
   expect(pending[0]).toMatch(/family=lattice/);
   await expect(copy).toHaveAccessibleName('Earlier view copied');
+  await expect(page.locator('#copy-link-status[role="status"]')).toHaveText('Earlier view copied');
   await expect(copy).not.toHaveClass(/is-copied/);
   await expect(copy).toBeFocused();
   const scan = await new AxeBuilder({ page }).include('#copy-link')
