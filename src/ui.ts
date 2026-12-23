@@ -2601,10 +2601,12 @@ function renderGlossary(): HTMLElement {
 	return section;
 }
 
-function renderFooter(): HTMLElement {
-	const footer = el('footer', 'lab-section');
+// Review date, data provenance and status. These sat in the old page footer;
+// under the shared page layout they close the last exhibit, and the footer
+// (in index.html) carries only the verse.
+function renderDataNotes(): string {
 	const reviewed = '2026-10';
-	footer.innerHTML = `
+	return `
     <div class="footer-meta">
       <div class="footer-meta-item">
         <p class="hero-metric-label">Last reviewed</p>
@@ -2619,16 +2621,7 @@ function renderFooter(): HTMLElement {
         <p class="panel-copy">Educational use only. Figures are representative parameter sets \u2014 not deployment values. Use a vetted library (liboqs, BouncyCastle, .NET, BoringSSL) for production.</p>
       </div>
     </div>
-    <p class="related-demos">Related demos:
-      <a href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/">crypto-lab-kyber-vault</a>,
-      <a href="https://systemslibrarian.github.io/crypto-lab-dilithium-seal/">crypto-lab-dilithium-seal</a>,
-      <a href="https://systemslibrarian.github.io/crypto-lab-sphincs-ledger/">crypto-lab-sphincs-ledger</a>,
-      <a href="https://systemslibrarian.github.io/crypto-lab-mceliece-gate/">crypto-lab-mceliece-gate</a>,
-      <a href="https://systemslibrarian.github.io/crypto-lab-hybrid-guide/">crypto-lab-hybrid-guide</a>
-    </p>
-    <p class="scripture">"So whether you eat or drink or whatever you do, do it all for the glory of God." \u2014 1 Corinthians 10:31</p>
   `;
-	return footer;
 }
 
 // Audience modes give each reader a soft "priority view" of the page.
@@ -2674,14 +2667,17 @@ function writeAudience(v: 'all' | Audience): void {
 }
 
 export function mountApp(root: HTMLDivElement): void {
-	const shell = el('div', 'page-shell');
+	// The page column is `.page-shell` in index.html: it holds this app and,
+	// after it, the generated Further reading and Related demos blocks and the
+	// scripture footer, so all of them share one left and right edge.
+	const shell = root;
 
 	shell.append(renderHero());
 
-	// WCAG 1.3.1 — everything between the hero and the footer is the page's
-	// primary content, so it belongs in a main landmark.
+	// WCAG 1.3.1 — everything between the hero and Further reading is the
+	// page's primary content, so it belongs in a main landmark.
 	const mainRegion = el('main');
-	mainRegion.append(renderStartHere(), renderPinnedDrawer(), renderStickyNav());
+	mainRegion.append(renderStartHere(), renderExhibitStrip(), renderPinnedDrawer());
 
 	for (const sec of SECTIONS) {
 		const node = sec.render();
@@ -2693,12 +2689,9 @@ export function mountApp(root: HTMLDivElement): void {
 
 	shell.appendChild(mainRegion);
 
-	shell.appendChild(renderFooter());
-
-	root.appendChild(shell);
 	wireScrollReveals(shell);
 	wireCopyLink(shell);
-	wireStickyNav(shell);
+	wireExhibitStrip(shell);
 	wireStartHereJumps(shell);
 	wireAudience();
 	const requestedSection = readHashParams().get('section');
@@ -2879,9 +2872,17 @@ function renderPinnedDrawer(): HTMLElement {
 }
 
 // --- Start-here strip -----------------------------------------------------
+// The audience picker sits here, under the three starting points: it was part
+// of the old sticky section nav, which the shared exhibit strip replaced.
 function renderStartHere(): HTMLElement {
 	const strip = el('nav', 'start-here', '');
 	strip.setAttribute('aria-label', 'Quick start');
+	const audienceOptions: { id: 'all' | Audience; label: string; title: string }[] = [
+		{ id: 'all', label: 'All', title: 'Show every section without emphasis' },
+		{ id: 'student', label: 'Student', title: 'Highlight live demos, intuition, glossary' },
+		{ id: 'engineer', label: 'Engineer', title: 'Highlight wire sizes, handshake, shipping status' },
+		{ id: 'executive', label: 'Executive', title: 'Highlight recommendation, head-to-head, takeaways' },
+	];
 	strip.innerHTML = `
     <p class="start-eyebrow">Start here</p>
     <div class="start-grid">
@@ -2901,6 +2902,17 @@ function renderStartHere(): HTMLElement {
         <span class="start-card-sub">Two questions → KEM + signature with rationale and a try-it button.</span>
       </a>
     </div>
+    <div class="start-audience">
+      <span class="start-audience-label" id="audience-focus-label">Audience focus</span>
+      <div class="audience-picker" role="group" aria-labelledby="audience-focus-label">
+        ${audienceOptions
+					.map(
+						(o) =>
+							`<button type="button" class="audience-btn" data-audience-btn="${o.id}" title="${o.title}" aria-pressed="false">${o.label}</button>`,
+					)
+					.join('')}
+      </div>
+    </div>
   `;
 	return strip;
 }
@@ -2917,41 +2929,31 @@ function wireStartHereJumps(shell: HTMLElement): void {
 	});
 }
 
-// --- Sticky section nav ---------------------------------------------------
-function renderStickyNav(): HTMLElement {
-	const nav = el('nav', 'sticky-nav', '');
-	nav.setAttribute('aria-label', 'Section navigation');
-	const audienceOptions: { id: 'all' | Audience; label: string; title: string }[] = [
-		{ id: 'all', label: 'All', title: 'Show every section without emphasis' },
-		{ id: 'student', label: 'Student', title: 'Highlight live demos, intuition, glossary' },
-		{ id: 'engineer', label: 'Engineer', title: 'Highlight wire sizes, handshake, shipping status' },
-		{ id: 'executive', label: 'Executive', title: 'Highlight recommendation, head-to-head, takeaways' },
-	];
+// --- Exhibit strip --------------------------------------------------------
+// The shared jump menu every lab carries: one numbered cell per section, in
+// page order. It replaces the old sticky section nav (same links, same
+// targets, same `data-nav` hooks).
+function renderExhibitStrip(): HTMLElement {
+	const nav = el('nav', 'exhibit-strip', '');
+	nav.setAttribute('aria-label', 'Exhibits');
 	nav.innerHTML = `
-    <div class="sticky-nav-inner">
-      <div class="audience-picker" role="group" aria-label="Audience focus">
-        ${audienceOptions
-					.map(
-						(o) =>
-							`<button type="button" class="audience-btn" data-audience-btn="${o.id}" title="${o.title}" aria-pressed="false">${o.label}</button>`,
-					)
-					.join('')}
-      </div>
-      <span class="sticky-nav-divider" aria-hidden="true"></span>
+    <ol role="list">
       ${SECTIONS.map(
-				(s) =>
-					`<a href="#${s.id}" data-nav="${s.id}" class="sticky-nav-link">${s.label}</a>`,
-			).join('')}
-    </div>
+				(s, i) =>
+					`<li><a class="exhibit-strip-item" href="#${s.id}" data-nav="${s.id}"><span class="exhibit-strip-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span> ${s.label}</a></li>`,
+			).join('\n      ')}
+    </ol>
   `;
 	return nav;
 }
 
-function wireStickyNav(shell: HTMLElement): void {
-	const links = Array.from(shell.querySelectorAll<HTMLAnchorElement>('.sticky-nav-link'));
+function wireExhibitStrip(shell: HTMLElement): void {
+	const links = Array.from(shell.querySelectorAll<HTMLAnchorElement>('.exhibit-strip-item'));
 	if (links.length === 0) return;
-	const byId = new Map(links.map((a) => [a.dataset.nav!, a]));
 
+	// The location hash carries the selected family and pinned schemes (see
+	// readHashParams), so a jump scrolls rather than following the anchor and
+	// overwriting it. Each section's scroll-margin-top clears the sticky bar.
 	links.forEach((a) => {
 		a.addEventListener('click', (e) => {
 			const target = document.getElementById(a.dataset.nav!);
@@ -2961,13 +2963,18 @@ function wireStickyNav(shell: HTMLElement): void {
 		});
 	});
 
-	// Light up the section that occupies the largest share of the viewport.
+	// Mark the section nearest the top of the viewport as current. Only an
+	// attribute changes here: nothing is scrolled and focus is never moved
+	// (WCAG 2.4.1 — on a fresh page the first Tab must still reach the skip link).
 	const sections = Array.from(shell.querySelectorAll<HTMLElement>('.lab-section'));
 	let activeId: string | null = null;
 	function setActive(id: string | null): void {
 		if (id === activeId) return;
 		activeId = id;
-		links.forEach((a) => a.classList.toggle('is-active', a.dataset.nav === id));
+		links.forEach((a) => {
+			if (a.dataset.nav === id) a.setAttribute('aria-current', 'true');
+			else a.removeAttribute('aria-current');
+		});
 	}
 	const observer = new IntersectionObserver(
 		() => {
@@ -2980,30 +2987,6 @@ function wireStickyNav(shell: HTMLElement): void {
 				if (!best || dist < best.dist) best = { id: sec.id, dist };
 			}
 			setActive(best?.id ?? null);
-			if (best && byId.has(best.id)) {
-				const link = byId.get(best.id)!;
-				// Keep the active link in view inside the horizontally scrollable rail
-				// by scrolling THE RAIL, not by calling link.scrollIntoView().
-				//
-				// WCAG 2.4.1. scrollIntoView() moves the document's sequential focus
-				// navigation starting point onto the element it scrolls to, and this
-				// observer fires on mount — so on a freshly loaded page, before any
-				// interaction, the first Tab landed in the middle of this nav rail
-				// instead of on the skip link, which is the first focusable element in
-				// the document and exists precisely to be reachable in one keystroke.
-				// It also stole the starting point back on every scroll. Scrolling the
-				// container has the same visual effect and no focus side effect.
-				const rail = link.parentElement;
-				if (rail) {
-					const lr = link.getBoundingClientRect();
-					const rr = rail.getBoundingClientRect();
-					if (lr.left < rr.left + 8) {
-						rail.scrollBy({ left: lr.left - rr.left - 12, behavior: 'smooth' });
-					} else if (lr.right > rr.right - 8) {
-						rail.scrollBy({ left: lr.right - rr.right + 12, behavior: 'smooth' });
-					}
-				}
-			}
 		},
 		{ threshold: [0, 0.1, 0.25, 0.5, 0.75, 1], rootMargin: '-80px 0px -40% 0px' },
 	);
@@ -3051,6 +3034,7 @@ function renderRemember(): HTMLElement {
         </div>
       </li>
     </ol>
+    ${renderDataNotes()}
   `;
 	return section;
 }

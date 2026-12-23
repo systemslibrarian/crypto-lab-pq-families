@@ -191,13 +191,6 @@
   font-size: 0.86rem;
 }
 
-.scripture {
-  margin: 18px 0 0;
-  color: var(--ink-soft);
-  font-style: italic;
-  line-height: 1.6;
-}
-
 @media (max-width: 1024px) {
   .family-headline {
     grid-template-columns: 1fr;
@@ -1622,7 +1615,7 @@
   border-left: 3px solid var(--accent);
 }
 
-/* audience picker in sticky nav */
+/* audience picker, under the start-here cards */
 .audience-picker {
   display: inline-flex;
   flex-shrink: 0;
@@ -1659,14 +1652,6 @@
 .audience-btn:focus-visible {
   outline: 2px solid var(--accent-3);
   outline-offset: 2px;
-}
-
-.sticky-nav-divider {
-  width: 1px;
-  height: 22px;
-  background: var(--line);
-  margin: 0 6px;
-  flex-shrink: 0;
 }
 
 /* audience-mode emphasis: headline sections get an accent border and ribbon.
@@ -1789,53 +1774,77 @@ html[data-audience='executive'] .lab-section[data-audience~='executive']::before
   line-height: 1.5;
 }
 
-/* sticky section nav */
-.sticky-nav {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  margin-top: 20px;
-  padding: 10px 0;
-  background: color-mix(in oklab, var(--panel) 92%, transparent);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--line);
-}
-
-.sticky-nav-inner {
+.start-audience {
   display: flex;
-  gap: 4px;
-  padding: 0 4px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
 }
 
-.sticky-nav-link {
-  flex-shrink: 0;
-  padding: 8px 14px;
-  border-radius: 999px;
+.start-audience-label {
   color: var(--ink-soft);
   font-size: 0.86rem;
   font-weight: 600;
-  text-decoration: none;
-  transition:
-    background 160ms ease,
-    color 160ms ease;
 }
 
-.sticky-nav-link:hover {
-  background: var(--input-bg);
+/* The exhibit strip (shared page layout): one numbered cell per section, in
+   page order. --strip-line is the cell boundary, this lab's control-border
+   colour (--border-strong), which is >=3:1 on the page and on --panel-strong.
+   Each cell draws its own top and left line; the list draws the right and
+   bottom edge, so every cell keeps a 3:1 edge.
+   Fourteen sections do not fit one row: across the full 1180px column a cell
+   would be 84px, narrower than one-word titles such as "Recommend". So the
+   desktop strip is two rows of seven equal cells. */
+.exhibit-strip { --strip-line: var(--control-border, var(--border-strong, var(--border))); margin: 1.25rem 0; }
+.exhibit-strip > ol,
+.exhibit-strip[role="tablist"] {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.exhibit-strip > ol { margin: 0; }
+.exhibit-strip > ol > li { display: flex; }
+.exhibit-strip-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--strip-line);
+  background: var(--panel-strong);
   color: var(--ink-strong);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
-
-.sticky-nav-link.is-active {
-  background: var(--mono-block-bg);
-  color: var(--mono-block-fg);
-}
-
-.sticky-nav-link:focus-visible {
-  outline: 2px solid var(--accent-3);
-  outline-offset: 2px;
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--ink-soft); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--accent) 8%, var(--panel-strong)); }
+.exhibit-strip-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.exhibit-strip-item[aria-selected="true"],
+.exhibit-strip-item[aria-current="true"] { border-bottom-color: var(--accent); }
+.exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--accent-ink); }
+@media (max-width: 760px) {
+  .exhibit-strip > ol,
+  .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd),
+  .exhibit-strip[role="tablist"] > .exhibit-strip-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 /* sub-view tabs inside the family detail */
@@ -1911,6 +1920,11 @@ html[data-audience='executive'] .lab-section[data-audience~='executive']::before
   margin-top: 6px;
   font-size: 0.9rem;
   line-height: 1.55;
+}
+
+/* The review, provenance and status notes close the last exhibit. */
+.remember-list + .footer-meta {
+  margin: 22px 0 0;
 }
 
 /* Remember 4 things closer */
@@ -2002,17 +2016,10 @@ html[data-audience='executive'] .lab-section[data-audience~='executive']::before
   color: var(--accent-2);
 }
 
-/* mobile: stack start-here, compact sticky-nav */
+/* mobile: stack start-here */
 @media (max-width: 720px) {
   .start-grid {
     grid-template-columns: 1fr;
-  }
-  .sticky-nav {
-    padding: 8px 0;
-  }
-  .sticky-nav-link {
-    padding: 6px 10px;
-    font-size: 0.8rem;
   }
   .subview-tab {
     padding: 6px 10px;

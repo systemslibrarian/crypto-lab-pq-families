@@ -272,11 +272,13 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // `mountApp` builds the entire document; a navigation that resolves proves
   // nothing.
   for (const id of SECTIONS) await expect(page.locator(`#${id}`)).toBeVisible();
-  // Fourteen, not thirteen: the <footer> carries `.lab-section` too, and it is
-  // therefore also `.reveal-pending` — so it is subject to the same
-  // reduced-motion override and the same audience fade as the sections above it.
-  await expect(page.locator('.lab-section')).toHaveCount(SECTIONS.length + 1);
-  await expect(page.locator('footer.lab-section')).toHaveCount(1);
+  // One `.lab-section` per section. Under the shared page layout the footer is
+  // the scripture footer in index.html, after Further reading and Related demos
+  // and outside `#app`, so it is not a `.lab-section`; the review, provenance
+  // and status notes it used to carry now close the last section.
+  await expect(page.locator('.lab-section')).toHaveCount(SECTIONS.length);
+  await expect(page.locator('footer.scripture-footer')).toHaveCount(1);
+  await expect(page.locator('#section-remember .footer-meta')).toBeVisible();
 
   // The reduced-motion override that makes those thirteen sections visible at
   // all, asserted rather than assumed. `.reveal-pending` is still on every one
@@ -403,7 +405,7 @@ export async function expectNoHorizontalOverflow(page: Page, label: string): Pro
     // wide box inside an `overflow-x: auto` wrapper has a huge bounding rect but
     // is clipped by its scroller and contributes nothing to the document's
     // scroll width — naming it sends you off fixing the wrong element. This page
-    // has a decoy behind `.table-shell` and another behind `.sticky-nav-inner`.
+    // has a decoy behind `.table-shell`.
     const clipped = (el: Element): boolean => {
       // An absolutely positioned box is clipped by its CONTAINING BLOCK, not by
       // the nearest scroller, so skip ancestors that do not establish one.
@@ -457,9 +459,9 @@ export async function expectNoHorizontalOverflow(page: Page, label: string): Pro
  * it holds no focusable content it needs `tabindex="0"`, so it becomes a focus
  * target arrow keys can then scroll.
  *
- * Two of this page's scrollers are already fine for opposite reasons:
- * `.sticky-nav-inner` is full of links, so it is reachable by its content, and
- * `.family-detail` carries an explicit `tabindex="0"`. `.table-shell` is the
+ * One of this page's scrollers is already fine: `.family-detail` carries an
+ * explicit `tabindex="0"`. (The exhibit strip that replaced the old sticky
+ * section nav does not scroll.) `.table-shell` is the
  * one to watch — it wraps the widest table on the page and holds no focusable
  * content of its own — and whether it overflows at all depends on the viewport
  * and on which size metric is selected, which is why this runs in every state at

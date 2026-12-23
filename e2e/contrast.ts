@@ -49,9 +49,9 @@ import type { Page } from '@playwright/test';
  * the helper report a ratio nothing on screen has:
  *
  *  - TEXT SCROLLED OUT OF A CLIPPING ANCESTOR PAINTS NOTHING. Here the clipping
- *    boxes are `.table-shell` and `.sticky-nav-inner` (`overflow-x: auto`), and
- *    `.hs-seg`, `.hs-bar`, `.size-track`, `.confidence-track` and `.skip-link`
- *    (`overflow: hidden`). `.hs-seg` is the load-bearing one: it is a flex
+ *    boxes are `.table-shell` (`overflow-x: auto`), and the exhibit strip's
+ *    list, `.hs-seg`, `.hs-bar`, `.size-track`, `.confidence-track` and
+ *    `.skip-link` (`overflow: hidden`). `.hs-seg` is the load-bearing one: it is a flex
  *    segment whose width is animated from 0, its label is `white-space: nowrap`,
  *    and at phone width several segments are narrower than their own text, so
  *    the label really is clipped away rather than merely small. Content scrolled
@@ -438,8 +438,8 @@ export async function auditContrast(page: Page, within = 'body *'): Promise<Cont
      * An `overflow: auto` container paints only what falls inside that box.
      * Content scrolled beyond it is not dimmed or partly drawn — it is absent
      * from the frame, and asking what colour it sits on has no answer. Here
-     * that is `.table-shell` and `.sticky-nav-inner` (`overflow-x: auto`) and
-     * `.hs-seg`, `.hs-bar`, `.size-track`, `.confidence-track` and
+     * that is `.table-shell` (`overflow-x: auto`) and the exhibit strip's
+     * list, `.hs-seg`, `.hs-bar`, `.size-track`, `.confidence-track` and
      * `.skip-link` (`overflow: hidden`).
      */
     const clippers = Array.from(document.querySelectorAll('body *')).filter((el) => {
