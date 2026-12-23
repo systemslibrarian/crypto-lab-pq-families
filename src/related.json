@@ -1,0 +1,7 @@
+[
+  { "id": "kyber-vault", "title": "Kyber Vault" },
+  { "id": "dilithium-seal", "title": "Dilithium Seal" },
+  { "id": "sphincs-ledger", "title": "SPHINCS+ Ledger" },
+  { "id": "mceliece-gate", "title": "McEliece Gate" },
+  { "id": "hybrid-guide", "title": "Hybrid Guide" }
+]

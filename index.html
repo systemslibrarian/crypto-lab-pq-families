@@ -157,17 +157,35 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction and primitive references for the standardized families and the separate one-time-signature lesson.</p>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
     <ul role="list">
-      <li role="listitem"><strong>ML-KEM standard.</strong> National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. 2024. <a href="https://doi.org/10.6028/NIST.FIPS.203" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.203</a>. Defining standard for the key-encapsulation family discussed by the comparison.</li>
-      <li role="listitem"><strong>ML-DSA standard.</strong> National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024. <a href="https://doi.org/10.6028/NIST.FIPS.204" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.204</a>. Defining standard for the lattice-based signature family discussed by the comparison.</li>
-      <li role="listitem"><strong>SLH-DSA standard.</strong> National Institute of Standards and Technology (US). Stateless hash-based digital signature standard. 2024. <a href="https://doi.org/10.6028/NIST.FIPS.205" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.205</a>. Defining standard for the stateless hash-based signature family; the separate Lamport demonstration remains distinct.</li>
-      <li role="listitem"><strong>Lamport one-time signatures.</strong> Leslie Lamport. Constructing Digital Signatures from a One Way Function. Technical report CSL-98, October 1979. <a href="https://www.microsoft.com/en-us/research/publication/constructing-digital-signatures-one-way-function/" target="_blank" rel="noopener noreferrer">Author’s publication record</a>. Original report reference for the one-time-signature lesson; this citation identifies the 1979 edition.</li>
-      <li role="listitem"><strong>SHA-256 primitive.</strong> National Institute of Standards and Technology (US). Secure hash standard. 2015. <a href="https://doi.org/10.6028/NIST.FIPS.180-4" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.180-4</a>. Hash-function standard for the SHA-256 operations used in the browser lesson.</li>
+      <li><strong>ML-KEM standard.</strong> National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. 2024. <a href="https://doi.org/10.6028/NIST.FIPS.203" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.203</a>. Defining standard for the key-encapsulation family discussed by the comparison.</li>
+      <li><strong>ML-DSA standard.</strong> National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024. <a href="https://doi.org/10.6028/NIST.FIPS.204" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.204</a>. Defining standard for the lattice-based signature family discussed by the comparison.</li>
+      <li><strong>SLH-DSA standard.</strong> National Institute of Standards and Technology (US). Stateless hash-based digital signature standard. 2024. <a href="https://doi.org/10.6028/NIST.FIPS.205" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.205</a>. Defining standard for the stateless hash-based signature family; the separate Lamport demonstration remains distinct.</li>
+      <li><strong>Lamport one-time signatures.</strong> Leslie Lamport. Constructing Digital Signatures from a One Way Function. Technical report CSL-98, October 1979. <a href="https://www.microsoft.com/en-us/research/publication/constructing-digital-signatures-one-way-function/" target="_blank" rel="noopener noreferrer">Author’s publication record</a>. Original report reference for the one-time-signature lesson; this citation identifies the 1979 edition.</li>
+      <li><strong>SHA-256 primitive.</strong> National Institute of Standards and Technology (US). Secure hash standard. 2015. <a href="https://doi.org/10.6028/NIST.FIPS.180-4" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.180-4</a>. Hash-function standard for the SHA-256 operations used in the browser lesson.</li>
+      <li><strong>Two-message attacks on one-time signatures.</strong> Leon Groot Bruinderink and Andreas Hülsing. “Oops, I Did It Again” – Security of One-Time Signatures Under Two-Message Attacks. Selected Areas in Cryptography – SAC 2017, 2017. <a href="https://doi.org/10.1007/978-3-319-72565-9_15" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-72565-9_15</a>. Studies the security of one-time signatures when one key signs two messages, the reuse that the Live sig exhibit’s second signature and toy forgery show.</li>
+      <li><strong>Original information-set decoding.</strong> Eugene Prange. The use of information sets in decoding cyclic codes. IRE Transactions on Information Theory 8(5), 1962. <a href="https://doi.org/10.1109/TIT.1962.1057777" target="_blank" rel="noopener noreferrer">doi:10.1109/TIT.1962.1057777</a>. Decodes by building code words that agree with the received word on an information set and comparing them, the Prange search whose expected trial count the ISD bits exhibit computes for code-based parameters.</li>
+      <li><strong>Rainbow key-recovery attack.</strong> Ward Beullens. Breaking Rainbow Takes a Weekend on a Laptop. Advances in Cryptology – CRYPTO 2022, 2022. <a href="https://doi.org/10.1007/978-3-031-15979-4_16" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-031-15979-4_16</a>. The attack on Rainbow, the multivariate NIST finalist, that the multivariate family’s Attacks view and the Timeline record as its 2022 break.</li>
+      <li><strong>SIDH key-recovery attack.</strong> Wouter Castryck and Thomas Decru. An Efficient Key Recovery Attack on SIDH. Advances in Cryptology – EUROCRYPT 2023, 2023. <a href="https://doi.org/10.1007/978-3-031-30589-4_15" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-031-30589-4_15</a>. Key recovery on SIDH, the attack that broke SIKE, whose use of the published torsion-point images the isogeny family’s Math and Attacks views describe.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/">Kyber Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-dilithium-seal/">Dilithium Seal</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-sphincs-ledger/">SPHINCS+ Ledger</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-mceliece-gate/">McEliece Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-hybrid-guide/">Hybrid Guide</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <script type="module" src="/src/main.ts"></script>
   </body>

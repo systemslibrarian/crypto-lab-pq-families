@@ -63,6 +63,65 @@
       "officialSource": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
       "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.180-4",
       "note": null
+    },
+    {
+      "catalogId": "CL3466",
+      "doi": "10.1007/978-3-319-72565-9_15",
+      "title": "“Oops, I Did It Again” – Security of One-Time Signatures Under Two-Message Attacks",
+      "authors": [
+        "Leon Groot Bruinderink",
+        "Andreas Hülsing"
+      ],
+      "year": 2017,
+      "venue": "Selected Areas in Cryptography – SAC 2017",
+      "pages": "299–322",
+      "citation": "Leon Groot Bruinderink and Andreas Hülsing. “Oops, I Did It Again” – Security of One-Time Signatures Under Two-Message Attacks. Selected Areas in Cryptography – SAC 2017, 2017.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-72565-9_15",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1109/TIT.1962.1057777",
+      "title": "The use of information sets in decoding cyclic codes",
+      "authors": [
+        "Eugene Prange"
+      ],
+      "year": 1962,
+      "venue": "IRE Transactions on Information Theory 8(5)",
+      "pages": "5–9",
+      "citation": "Eugene Prange. The use of information sets in decoding cyclic codes. IRE Transactions on Information Theory 8(5), 1962.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/TIT.1962.1057777",
+      "checkedUtc": "2026-12-23",
+      "note": "Not in the Master Catalog; title, year, author and abstract checked against OpenAlex, whose source name is IEEE Transactions on Information Theory."
+    },
+    {
+      "catalogId": "EP2022-0214",
+      "doi": "10.1007/978-3-031-15979-4_16",
+      "title": "Breaking Rainbow Takes a Weekend on a Laptop",
+      "authors": [
+        "Ward Beullens"
+      ],
+      "year": 2022,
+      "venue": "Advances in Cryptology – CRYPTO 2022",
+      "pages": "464–479",
+      "citation": "Ward Beullens. Breaking Rainbow Takes a Weekend on a Laptop. Advances in Cryptology – CRYPTO 2022, 2022.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-031-15979-4_16",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "catalogId": "CL235",
+      "doi": "10.1007/978-3-031-30589-4_15",
+      "title": "An Efficient Key Recovery Attack on SIDH",
+      "authors": [
+        "Wouter Castryck",
+        "Thomas Decru"
+      ],
+      "year": 2023,
+      "venue": "Advances in Cryptology – EUROCRYPT 2023",
+      "pages": "423–447",
+      "citation": "Wouter Castryck and Thomas Decru. An Efficient Key Recovery Attack on SIDH. Advances in Cryptology – EUROCRYPT 2023, 2023.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-031-30589-4_15",
+      "checkedUtc": "2026-12-23",
+      "note": "The catalog row is the 2022 IACR ePrint version with no DOI; this DOI is the published EUROCRYPT 2023 version with the same title and authors."
     }
   ],
   "otherReferences": [

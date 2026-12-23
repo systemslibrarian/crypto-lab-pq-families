@@ -107,13 +107,6 @@ npm install
 npm run dev
 ```
 
-## Related Demos
-- [crypto-lab-kyber-vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/) — ML-KEM (FIPS 203), the flagship of the lattice family compared here.
-- [crypto-lab-dilithium-seal](https://systemslibrarian.github.io/crypto-lab-dilithium-seal/) — ML-DSA (FIPS 204), the lattice-based signature scheme.
-- [crypto-lab-sphincs-ledger](https://systemslibrarian.github.io/crypto-lab-sphincs-ledger/) — SLH-DSA (FIPS 205), the stateless hash-based signature family.
-- [crypto-lab-mceliece-gate](https://systemslibrarian.github.io/crypto-lab-mceliece-gate/) — Classic McEliece, a code-based KEM with evolving structural-attack estimates.
-- [crypto-lab-hybrid-guide](https://systemslibrarian.github.io/crypto-lab-hybrid-guide/) — KEM combiners (X-Wing) for pairing classical and PQ primitives during migration.
-
 ## For Cryptographers and Students
 
 The lab includes five live, in-browser learning tools — every byte computed locally, no servers, no telemetry:
@@ -165,12 +158,30 @@ trial estimate with the security category unassessed, and the parallel preset is
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
 - **ML-KEM standard.** National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). Defining standard for the key-encapsulation family discussed by the comparison.
 - **ML-DSA standard.** National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024. [doi:10.6028/NIST.FIPS.204](https://doi.org/10.6028/NIST.FIPS.204). Defining standard for the lattice-based signature family discussed by the comparison.
 - **SLH-DSA standard.** National Institute of Standards and Technology (US). Stateless hash-based digital signature standard. 2024. [doi:10.6028/NIST.FIPS.205](https://doi.org/10.6028/NIST.FIPS.205). Defining standard for the stateless hash-based signature family; the separate Lamport demonstration remains distinct.
 - **Lamport one-time signatures.** Leslie Lamport. Constructing Digital Signatures from a One Way Function. Technical report CSL-98, October 1979. [Author’s publication record](https://www.microsoft.com/en-us/research/publication/constructing-digital-signatures-one-way-function/). Original report reference for the one-time-signature lesson; this citation identifies the 1979 edition.
 - **SHA-256 primitive.** National Institute of Standards and Technology (US). Secure hash standard. 2015. [doi:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4). Hash-function standard for the SHA-256 operations used in the browser lesson.
+- **Two-message attacks on one-time signatures.** Leon Groot Bruinderink and Andreas Hülsing. “Oops, I Did It Again” – Security of One-Time Signatures Under Two-Message Attacks. Selected Areas in Cryptography – SAC 2017, 2017. [doi:10.1007/978-3-319-72565-9_15](https://doi.org/10.1007/978-3-319-72565-9_15). Studies the security of one-time signatures when one key signs two messages, the reuse that the Live sig exhibit’s second signature and toy forgery show.
+- **Original information-set decoding.** Eugene Prange. The use of information sets in decoding cyclic codes. IRE Transactions on Information Theory 8(5), 1962. [doi:10.1109/TIT.1962.1057777](https://doi.org/10.1109/TIT.1962.1057777). Decodes by building code words that agree with the received word on an information set and comparing them, the Prange search whose expected trial count the ISD bits exhibit computes for code-based parameters.
+- **Rainbow key-recovery attack.** Ward Beullens. Breaking Rainbow Takes a Weekend on a Laptop. Advances in Cryptology – CRYPTO 2022, 2022. [doi:10.1007/978-3-031-15979-4_16](https://doi.org/10.1007/978-3-031-15979-4_16). The attack on Rainbow, the multivariate NIST finalist, that the multivariate family’s Attacks view and the Timeline record as its 2022 break.
+- **SIDH key-recovery attack.** Wouter Castryck and Thomas Decru. An Efficient Key Recovery Attack on SIDH. Advances in Cryptology – EUROCRYPT 2023, 2023. [doi:10.1007/978-3-031-30589-4_15](https://doi.org/10.1007/978-3-031-30589-4_15). Key recovery on SIDH, the attack that broke SIKE, whose use of the published torsion-point images the isogeny family’s Math and Attacks views describe.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Kyber Vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/)
+- [Dilithium Seal](https://systemslibrarian.github.io/crypto-lab-dilithium-seal/)
+- [SPHINCS+ Ledger](https://systemslibrarian.github.io/crypto-lab-sphincs-ledger/)
+- [McEliece Gate](https://systemslibrarian.github.io/crypto-lab-mceliece-gate/)
+- [Hybrid Guide](https://systemslibrarian.github.io/crypto-lab-hybrid-guide/)
+
+<!-- END GENERATED RELATED DEMOS -->
