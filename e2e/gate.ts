@@ -811,17 +811,17 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await scanAt('first paint, three panels hidden and four Lamport controls locked');
 
-  // Two skip links. The shared bar's is the first focusable element; the lab's
-  // own sits after the whole `.cl-topbar`, so it is the sixth tab stop.
+  const skip = page.getByRole('link', { name: 'Skip to content', exact: true });
+  await expect(skip).toHaveCount(1);
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
   await page.keyboard.press('Tab');
-  await expect(page.locator('a.cl-skip-link')).toBeFocused();
-  await scanAt('shared skip link focused (tab stop 1)');
-  // Four, not five: the shared bar used to carry a theme toggle between the
-  // brand and the lab's own skip link, and removing it removed a tab stop.
-  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
-  await expect(page.locator('a.skip-link')).toBeFocused();
-  await scanAt("the lab's own skip link focused (tab stop 5)");
+  await expect(skip).toBeFocused();
+  await scanAt('skip link focused (tab stop 1)');
+  await page.keyboard.press('Enter');
+  const lesson = page.locator('#app');
+  await expect(lesson).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(lesson.locator(':focus')).toHaveCount(1);
 
   // ── The audience filter: the 0.55 whole-section fade ────────────────────
   for (const who of ['student', 'engineer', 'executive'] as const) {
