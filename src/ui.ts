@@ -2428,8 +2428,10 @@ function renderRecommender(): HTMLElement {
     </div>
 
     <div class="rec-result" id="rec-result"></div>
+    <p class="rec-result-status" role="status" aria-atomic="true"></p>
   `;
 
+	const status = section.querySelector<HTMLElement>('.rec-result-status')!;
 	const state: { need: Need; priority: Priority } = { need: 'both', priority: 'primary' };
 
 	function chipFor<T extends string>(
@@ -2445,7 +2447,7 @@ function renderRecommender(): HTMLElement {
 			.join('');
 	}
 
-	function paint(): void {
+	function paint(): string {
 		(section.querySelector('[data-group="need"]') as HTMLElement).innerHTML = chipFor(
 			'need',
 			NEEDS,
@@ -2463,7 +2465,11 @@ function renderRecommender(): HTMLElement {
 
 		const kemLine = r.kem ? `<div class="rec-line"><span class="rec-line-label">KEM</span><span class="rec-line-value">${r.kem}</span></div>` : '';
 		const sigLine = r.sig ? `<div class="rec-line"><span class="rec-line-label">Signature</span><span class="rec-line-value">${r.sig}</span></div>` : '';
-		const hybridLine = `<div class="rec-line"><span class="rec-line-label">Classical hybrid in example</span><span class="rec-line-value">${r.hybrid ? 'Included' : 'Off'}</span></div>`;
+		const classical = [
+			r.hybrid && r.kem ? 'X25519 key agreement' : '',
+			r.hybrid && r.sig ? 'ECDSA P-256 signature' : '',
+		].filter(Boolean).join(' and ') || 'No classical component';
+		const hybridLine = `<div class="rec-line"><span class="rec-line-label">Classical components in this example</span><span class="rec-line-value">${classical}</span></div>`;
 		const caveat = r.caveat ? `<p class="rec-caveat">⚠ ${r.caveat}</p>` : '';
 		const tryButton =
 			r.kem && r.sig
@@ -2479,6 +2485,12 @@ function renderRecommender(): HTMLElement {
         ${tryButton}
       </div>
     `;
+		return [
+			PRIORITIES.find((priority) => priority.id === state.priority)!.label,
+			r.kem ? `KEM ${r.kem}` : '',
+			r.sig ? `Signature ${r.sig}` : '',
+			classical,
+		].filter(Boolean).join('. ') + '.';
 	}
 
 	paint();
@@ -2491,8 +2503,9 @@ function renderRecommender(): HTMLElement {
 			const id = chip.dataset.id!;
 			if (group === 'need') state.need = id as Need;
 			else if (group === 'priority') state.priority = id as Priority;
-			paint();
+			const summary = paint();
 			section.querySelector<HTMLButtonElement>(`.rec-chip[data-group="${group}"][data-id="${id}"]`)?.focus();
+			status.textContent = summary;
 			return;
 		}
 		const tryBtn = target.closest('.rec-try') as HTMLButtonElement | null;
